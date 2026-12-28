@@ -5,6 +5,7 @@ A small collection of browser games with one start page. Each game lives in its 
 | Game | Folder |
 |---|---|
 | 5 more minutes, pleeease! | [`games/five-more-minutes`](games/five-more-minutes/README.md) |
+| Are we there yet? | [`games/grandparents-road`](games/grandparents-road/README.md) |
 
 ## Run it
 

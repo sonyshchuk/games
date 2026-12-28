@@ -3,3 +3,5 @@ dist
 .DS_Store
 photos
 *.blend1
+# rebuilt by blender/build.sh; the compressed models in public/ are kept
+games/grandparents-road/blender/export
