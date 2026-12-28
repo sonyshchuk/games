@@ -1,0 +1,201 @@
+BUILD THE GAME: "5 MORE MINUTES, PLEEEASE!"
+
+Build this complete browser game in one go, in this folder: model the characters and props in Blender through the Blender MCP server, export them, build the game in three.js, then test it until it meets the "Done means" list at the end. Everything you need is decided below. If something small is missing, pick the simplest fun option and note it in README.md. Stop to ask only if you are truly blocked (for example, Blender is not connected).
+
+======================================================================
+1. CHARACTERS  (EDIT THIS SECTION BEFORE RUNNING)
+======================================================================
+The girl and Mom are original cartoon characters. Do not use photos of real people as textures or as a modelling reference.
+
+GIRL
+- Name: Solomiia (spell it exactly like this)
+- Age: 6-7
+- Hair: long, straight, medium-to-dark brown, below the shoulders, with a straight fringe. It swings when she runs.
+- Eyes: big, dark brown cartoon eyes
+- Signature item: a headband with brown fox-like ears (lighter inside), red, orange and yellow autumn flowers, red berries and green leaves. The ears act with her feelings: up when happy, back when running, flat when scared, droopy when caught.
+- Outfit: rust-brown corduroy dress with long sleeves, gathered waist and a flared skirt that swings but leaves the legs free to run; large white scalloped collar with simple squirrel, leaf and flower embroidery in brown and gold; white tights; caramel-brown ankle boots
+- Shape: oversized head, short arms and legs, small hands and feet, rounded silhouette
+- Personality: cheeky, fast, very proud of herself
+
+MOM
+- Name in game: Mom
+- Hair: dark brown, straight, shoulder-length, parted slightly off-centre. It gets messier the longer she chases.
+- Eyes: dark brown cartoon eyes
+- Outfit: oversized fluffy cream sweater, dark blue high-waisted wide-leg jeans, small gold star necklace that bounces when she runs
+- Shoes, her signature item: glossy dark-brown knee-high boots, slightly slouchy, with rounded toes and low block heels. Her run sounds like clomp-clomp-clomp.
+- Shape: tall and slim with long legs, a clear contrast to small, round Solomiia
+- Personality: loving, tired, unstoppable. Never scary or mean.
+
+Both have simple, invented cartoon faces. Hair, clothes and accessories make them recognisable, not facial likeness. Model the ears, flowers, collar and necklace as separate meshes. Paint the corduroy, denim and embroidery into the textures instead of modelling them.
+
+CAPYBARA (guinea pig)
+- Completely brown. Calm, dignified, dramatic.
+
+JOHNSON (guinea pig)
+- Mostly white, with black and brown patches. Nervous, twitchy, speedy.
+
+======================================================================
+2. THE GAME
+======================================================================
+A funny chase for ages 6+. Solomiia does not want to go home, have a bath or clean her room, so she runs through a maze-like world with her two guinea pigs while Mom, who is slightly faster, chases her. Survive until the timer ends to win the level. Tone: slapstick and warm. No violence, no fear, no shaming.
+
+CORE RULES
+- Timer reaches zero: level won, next level unlocked. This is always true, even if the mission is unfinished.
+- Mission: each level has a "find 3" task. Finishing it earns a gold star and one silly outfit. It never blocks progress.
+- Snacks (carrot, cucumber, pepper) are scattered around. Collecting one feeds both pigs and makes them visibly rounder. Rounder pigs make bigger poops that keep Mom busy longer.
+- Each pig can poop once per level. Both recharge, and return to normal size, at the start of every level.
+
+POOP
+- The player can drop a poop at any time with that pig's button.
+- As soon as a poop lands, Mom breaks off the chase, goes to it and cleans it, however far away she is. She cannot catch Solomiia until she has finished cleaning.
+- Capybara: one giant, dramatic plop. Mom gasps, pulls on rubber gloves and scrubs on the spot. Base cleaning time: 8 seconds.
+- Johnson: a rapid-fire trail of tiny pellets behind him. Mom follows the trail with a dustpan, away from Solomiia. Base cleaning time: 6 seconds.
+- Each snack collected adds 0.5 seconds of cleaning, up to +3 seconds.
+- If the second poop lands while Mom is still cleaning, she cleans the first and then the second.
+- An empty pig looks proud and relieved, and its button is greyed out.
+- Poop looks like cartoon chocolate swirls and pellets: silly, not gross.
+
+NEARLY CAUGHT
+- When Mom is within 1.5 m with a clear path and at least one pig is loaded, the game slows to 25% speed for 2 real seconds. The buttons for loaded pigs grow large, move towards the centre and flash. The pigs look at the camera.
+- Player presses one: the pig poops, Mom goes to clean, Solomiia escapes.
+- Player misses it: Mom lunges and catches Solomiia, even if a pig is loaded.
+- Level 1 only: if the player misses it, a loaded pig poops automatically.
+- This moment can happen again only after Mom has been more than 6 m away or has finished cleaning.
+- Both pigs empty: no slow motion and no button. The next catch ends the level.
+
+CAUGHT
+- Play that level's funny ending (4-6 seconds, skippable after 1 second), then show a large button: "5 more minutes, pleeease!" which restarts the level.
+
+LEVELS
+1. Playground - 90 s. Mom: "Time to go home!"
+   Maze: hedges, fences, climbing frames.
+   Mission: find 3 lost toys. One is a squeaky duck; picking it up tells Mom where Solomiia is.
+   Caught: Solomiia goes limp like a noodle and is carried off, waving goodbye to the slide.
+2. Backyard - 110 s. Mom: "Bath time!"
+   Maze: laundry lines, flower beds, garden sheds.
+   Mission: find 3 rubber ducks that waddle away slowly when Solomiia gets close.
+   Caught: Solomiia and both pigs in a tub, pigs wearing foam beards.
+3. Home - 130 s. Mom: "Clean your room!"
+   Maze: a giant-feeling house of sofas, bookshelves and pillow forts.
+   Mission: find 3 odd socks. One is on a pig's head, and Solomiia gets it by standing still for a second.
+   Caught: a toy avalanche, with the pigs popping out of the top.
+4. Supermarket - 155 s. Mom: "Try one bite of broccoli!"
+   Maze: shelves, fridges, towers of cans.
+   Mission: find 3 cookies hidden behind the broccoli displays.
+   Caught: a slow-motion bite of broccoli, then the pigs steal the rest.
+5. Grandma's garden - 180 s. Mom: "Put on your hat and sweater!"
+   Maze: tall hedges, greenhouses, garden gnomes.
+   Mission: find 3 balls of yarn that roll away and leave a trail to follow.
+   Caught: Solomiia is so bundled up she can only waddle.
+After level 5: a short happy ending. Everyone, Mom included, collapses laughing on the grass, and Mom says "OK... 5 more minutes."
+
+THE WORLD
+- Mazes are hand-designed grids with 4 m wide paths and many loops. Dead ends are short and hold a reward. Never trap the player at the start.
+- Speed up (3-4 s): ice cream (all levels), scooter (outdoor levels), skateboard (indoor levels).
+- Slow down (2 s): puddles, sticky gum. Always clearly visible, never fully blocking a path.
+- Kid-only shortcuts: at least 3 per level (tunnels, hedge gaps, under tables). Solomiia and the pigs fit; Mom must go around.
+- Mom distractions: 2 per level, one use each, triggered by Solomiia running past (ringing phone, chatty neighbour). They hold Mom for 5 seconds.
+
+STARTING BALANCE (keep all values in one config file)
+- Solomiia 5.0 m/s. Mom 5.3 / 5.4 / 5.5 / 5.6 / 5.7 m/s on levels 1-5.
+- Mom starts 20 m behind. Boost x1.5, slow x0.6.
+- Mom re-plans her route on the maze grid a few times per second and pauses briefly at sharp corners, so clever turning helps.
+- Tune so a new player usually wins level 1 within two tries, and level 5 is hard but fair.
+
+======================================================================
+3. LOOK, CAMERA, CONTROLS, SOUND
+======================================================================
+STYLE: a bright animated-film look. Big heads and eyes, chunky readable shapes, saturated colours, soft shadows. Each level has its own palette.
+
+FACES must change with the action:
+- Solomiia: happy, giggling, worried, panicked, caught/pouting, triumphant.
+- Mom: determined, "Mom face", shocked, disgusted while cleaning, tired, laughing.
+- Pigs: neutral, straining, relieved/proud, scared, chewing.
+Solomiia looks back over her shoulder when Mom is close.
+
+CAMERA: behind and above Solomiia, high enough to see over nearby hedges. Anything between the camera and Solomiia fades out.
+
+COMPUTER: arrows or WASD to run, 1 = Capybara, 2 = Johnson, Esc = pause.
+PHONE: landscape, joystick on the left, two pig buttons on the right, multi-touch. Show a friendly "turn your phone" picture in portrait. Respect safe areas, and prevent page scrolling and zooming.
+Movement is relative to the camera.
+
+SCREEN: timer, mission items as pictures (0/3), an arrow to the nearest mission item, an arrow showing where Mom is when off-screen, and the pig buttons with portraits that get rounder. Icons first, very little text. English only.
+MENUS: title, level select with stars, outfit wardrobe, pause, mute. Level 1 teaches controls with short picture hints.
+
+OUTFITS: one per mission: pirate hat (Capybara), sunglasses (Johnson), superhero cape (Solomiia, worn over the dress; her ears stay on), chef hat (Capybara), knitted scarf (Johnson).
+
+SOUND: generate effects and simple cheerful music in code with the Web Audio API. Mom's clomping boot steps get louder as she gets closer. The pigs squeak when she is near. Mom's lines appear in speech bubbles, with no recorded voices. Include several cleaning lines, such as "I JUST mopped this maze!"
+
+SAVING: unlocked levels, stars, outfits and mute in localStorage. No accounts, ads, analytics or network calls.
+
+======================================================================
+4. HOW TO BUILD IT
+======================================================================
+LIMITS
+- Free tools only. No paid services, no AI 3D generators (Meshy, Tripo, Hyper3D, Hunyuan3D), no cloud rendering.
+- Build all models by hand with Blender Python. Do not download models.
+- Do not deploy or publish the game. It runs locally.
+
+SKILLS: installed in .claude/skills. Load each one with the Skill tool before the work it covers:
+- Plan: blender-director, cartoon-style
+- Characters: character-artist, creature-artist, retopology, uv-workflow, rigging, animation
+- World and props: environment-artist, prop-artist, materials
+- Quality and export: asset-optimization, qa-review, export-pipeline
+- Game: threejs-fundamentals, threejs-loaders, threejs-animation, threejs-asset-pipeline, threejs-lighting, threejs-interaction, threejs-audio, threejs-performance
+No physics engine: use simple circle-against-wall collision on the maze grid.
+Where a skill suggests higher budgets than this file, this file wins.
+
+BLENDER DIRECTOR
+blender-director leads all Blender work. Load it first and follow it with these project decisions:
+- Style is locked: cartoon-style. Do not route to realistic-style, meshy-3d, or the Unity, Unreal or Godot export skills.
+- Before modelling, write a short Production Brief for each asset group (Solomiia, Mom, the two pigs, each level's kit) in blender/briefs.md. Then continue without waiting for approval.
+- Character route: character-artist (creature-artist for pigs) -> retopology -> uv-workflow -> materials -> rigging -> animation -> asset-optimization -> qa-review -> export-pipeline. Model hair and clothes as simple meshes; skip hair-groom and cloth-sim.
+- Level route: environment-artist and prop-artist -> uv-workflow -> materials -> asset-optimization -> qa-review -> export-pipeline.
+- Keep this order: approve the silhouette before detail, lock topology before rigging, validate before export.
+- Its reference-image workflow applies only to pig photos in photos/pigs, for fur colours and patches. Solomiia and Mom come from the text in section 1.
+- Use its naming: COL_ collections, SM_ meshes, MAT_ materials, ARM_ armatures, AN_ animations (for example AN_Solomiia_Run).
+- Where the skills say get_viewport_screenshot, use the "look" tool.
+- Run references/validation-checklist.md for every asset. LODs are needed only if the performance targets are missed. Collision comes from the maze grid, so no collision meshes.
+
+BLENDER
+- Start with get_addon_status and get_scene_info. If the open scene holds anything besides the default cube, light and camera, save nothing over it and ask first.
+- Save to blender/game-assets.blend. 1 unit = 1 metre. Solomiia is about 1.2 m tall, Mom 1.7 m, pigs oversized at about 0.45 m long.
+- Work in small scripts and check each character with "look" from the front, side and game camera. Fix problems before moving on.
+- Triangles: Solomiia and Mom at most 20,000 each, each pig 6,000, props 200-2,000. Textures at most 1024 px.
+- Rigs: at most 4 bone influences per vertex. No scale keyframes on bones.
+- Expressions and "roundness" are shape keys, exported as morph targets with matching names across characters where possible.
+- Animations, 30 fps, in place (the game moves the character):
+  Solomiia: idle, run, look-back run, slip, celebrate, caught, noodle, waddle.
+  Mom: idle, run, lunge, gasp, scrub, sweep, phone, carry, laugh.
+  Pigs: idle, run, poop, proud, scared, eat.
+- Export one GLB per character with all its clips, and prop GLBs per level.
+- Optimise with gltf-transform using meshopt, because Draco does not compress morph targets or animation. Attach MeshoptDecoder to GLTFLoader. Check that clips and morph targets survive.
+
+CODE
+- Vite, TypeScript and three.js r188 from npm with WebGLRenderer. No other runtime libraries unless necessary.
+- Keep separate modules for config, level data, game state, player, Mom, pigs, items, camera, input, UI, audio and saving.
+- Use setAnimationLoop and THREE.Timer. Slow motion scales game time, not UI time.
+- Use InstancedMesh for repeated walls and props. Dispose of a level's resources when leaving it. Cap pixel ratio at 2.
+- Audio starts only after the first tap or key press. Pause when the tab is hidden.
+
+ORDER
+1. Playable grey-box of level 1 with simple shapes: chase, poop, near-catch, win and lose all working.
+2. All four characters modelled, rigged, animated and in the game.
+3. Level 1 finished with final art, sound and menus.
+4. Levels 2-5, missions, outfits and endings.
+5. Balance, phone performance, bug fixing.
+Finish each stage and see it running before starting the next.
+
+======================================================================
+5. DONE MEANS
+======================================================================
+Check each of these by actually running the game, and report honestly anything that fails or could not be checked:
+[ ] "npm install" then "npm run dev" starts it, "npm run build" succeeds, and the browser console has no errors.
+[ ] All 5 levels can be won, lost and replayed from start to finish.
+[ ] Automated tests cover: a poop always stops the chase until cleaning is done; each pig poops once per level; missing the near-catch moment means caught, except on level 1; no near-catch moment when both pigs are empty; winning without the mission still unlocks the next level.
+[ ] An automated check proves every mission item and snack is reachable, and that Mom can reach every open area except kid-only shortcuts.
+[ ] Every face expression and pig roundness is visible from the game camera.
+[ ] Keyboard works at 1920x1080, and touch works at a phone-sized landscape screen, including running while pressing a pig button.
+[ ] Under 150 draw calls and 300,000 triangles in view, and under 15 MB to download for the first level. Aim for 60 fps on a computer and at least 30 on a mid-range phone. Say clearly if no real phone was tested.
+[ ] Progress, stars and outfits survive a page reload.
+[ ] README.md explains how to run it, how to open it on a phone on the same Wi-Fi, and where to change balance values.

@@ -1,0 +1,7 @@
+{
+  "title": __TITLE_JSON__,
+  "tagline": "A new game",
+  "color": "#8a5be0",
+  "order": "__ORDER__",
+  "status": "draft"
+}

@@ -1,0 +1,18 @@
+I want to create a game using blender and three.js.
+
+*** The high level idea of game
+There is a little girl - 6-7 years, that is running in the open world and trying to escape from her Mom. Mom is running a little bit faster so she can eaventualy reach a girl. So girl is running in the world which is like a maze. Girl has 2 pets with her - 2 guineia pigs - one is completelly brown and named Capybara, second named Johnson and it has mix of white, black and a little bit of black (mostly white). Once Mom catches the girl, the girl can trigger one of the pigs to poop, then mom has to clean the pop first and so she's distructing from catching the the girl. When both pigs pooped there is no more triggers for it so on the 3rd time, mom can actually catch the girl and game ends. The maze should contain some obsticles s of artifacts that can speed up the girl or make her slower. There also should be some levels that user can progress as long as girl is escaping from Mom on the current level.
+The characters should be quite realistic and be built from the realo photos of a girl and mom. The heads should still contain the real faces and mimcs should be changing according to actions.
+Overall the game should be funny and is for 6+ years kids.
+
+***Details
+I installed the skills from this repos:
+Blender: https://github.com/arjun988/blender-skills
+Three.js https://github.com/cloudai-x/threejs-skills
+The game shold be played in browser.
+
+***The goal
+1) I want you to challange the game idea and question me till the game gaps would be filled in. Try to create a better and more finnier scenario
+2) Then I want you to investigate the skills and anderstend how to work with them
+3) Then I want you to question me all the details needed for the game such game ganre, style, images of characters, or any other missing peaces to build the game
+4) Then I want to write a prompt to game-prompt.txt that will contain all the details and commnd to build such game in one shot

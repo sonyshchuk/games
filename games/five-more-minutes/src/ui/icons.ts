@@ -1,0 +1,15 @@
+export const SVG = {
+  pause: '<svg viewBox="0 0 24 24"><rect x="5" y="4" width="5" height="16" rx="2"/><rect x="14" y="4" width="5" height="16" rx="2"/></svg>',
+  play: '<svg viewBox="0 0 24 24"><path d="M7 4.6v14.8c0 1 1 1.5 1.9 1l11.5-7.4c.8-.5.8-1.5 0-2L8.9 3.6C8 3 7 3.6 7 4.6z"/></svg>',
+  sound: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16 8a5 5 0 0 1 0 8M18.5 5a9 9 0 0 1 0 14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg>',
+  mute: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
+  back: '<svg viewBox="0 0 24 24"><path d="M14 5 7 12l7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  games: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>',
+  bell: '<svg viewBox="0 0 24 24"><path d="M12 2.5a1.6 1.6 0 0 1 1.600 1.600v.7A6.200 6.200 0 0 1 18.200 10.800v4l1.900 2.700H3.900l1.900-2.700v-4a6.200 6.200 0 0 1 4.600-6v-.7A1.600 1.600 0 0 1 12 2.500zM9.400 18.800h5.200a2.600 2.600 0 0 1-5.200 0z"/></svg>',
+  home: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 11.5h2.7V20c0 .6.4 1 1 1H10v-6h4v6h3.8c.6 0 1-.4 1-1v-8.5h2.7z"/></svg>',
+  again: '<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.5-5.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20.5 2.5v7h-7z"/></svg>',
+  hat: '<svg viewBox="0 0 24 24"><path d="M12 7.5c-1.2-.8-1-3 .8-3 1.1 0 1.7.8 1.7 1.7M12 7.5 2.8 15.3c-1 .9-.4 2.2.8 2.2h16.8c1.2 0 1.8-1.3.8-2.2z" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  lock: '<svg class="lock" viewBox="0 0 24 24"><path d="M7 10V7.5a5 5 0 0 1 10 0V10" fill="none" stroke="#fff" stroke-width="2.8"/><rect x="4.5" y="10" width="15" height="11" rx="3"/></svg>',
+  star: '<svg viewBox="0 0 24 24"><path d="m12 1.8 3 6.6 7.2.8-5.4 4.9 1.5 7.1L12 17.6l-6.3 3.6 1.5-7.1L1.8 9.2 9 8.4z" fill="#ffc62b" stroke="#3b2418" stroke-width="1.5" stroke-linejoin="round"/></svg>',
+  turn: '<svg viewBox="0 0 120 120"><rect x="38" y="14" width="44" height="78" rx="9" fill="#3b2418"/><rect x="43" y="22" width="34" height="60" rx="3" fill="#fff7e6"/><g transform="rotate(90 60 68)"><rect x="38" y="30" width="44" height="78" rx="9" fill="#ff8a2a"/><rect x="43" y="38" width="34" height="60" rx="3" fill="#fff7e6"/></g><circle cx="52" cy="66" r="3" fill="#3b2418"/><circle cx="68" cy="66" r="3" fill="#3b2418"/><path d="M52 73q8 8 16 0" stroke="#3b2418" stroke-width="3" fill="none" stroke-linecap="round"/><path d="M92 24a34 34 0 0 1 14 22" stroke="#3b2418" stroke-width="5" fill="none" stroke-linecap="round"/><path d="m98 46 9 6 6-10z" fill="#3b2418"/></svg>',
+};

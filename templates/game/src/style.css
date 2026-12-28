@@ -1,0 +1,4 @@
+html,body { margin:0; height:100%; overflow:hidden; overscroll-behavior:none; touch-action:none; background:#cfe8ff; }
+#gl { position:fixed; inset:0; width:100%; height:100%; display:block; touch-action:none; }
+#games { position:fixed; left:max(14px,env(safe-area-inset-left)); top:max(12px,env(safe-area-inset-top)); width:50px; height:50px; border-radius:50%; background:#fffdf6; box-shadow:0 4px 0 #0002; display:grid; place-items:center; }
+#games svg { width:26px; height:26px; fill:#3b2418; } #games:focus-visible { outline:4px solid #2266ff; outline-offset:3px; }
