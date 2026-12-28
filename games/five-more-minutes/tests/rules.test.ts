@@ -5,7 +5,7 @@ import { createWorld, step } from '../src/sim/game';
 import { cleaningTime, dropPoop, roundness } from '../src/sim/pigs';
 import { dist } from '../src/sim/maze';
 import type { World } from '../src/sim/types';
-import { afterWin, freshSave } from '../src/save';
+import { afterWin, freshSave, hasProgress, loadSave, resetSave } from '../src/save';
 
 const DT = 1 / 60, still = { move: { x: 0, z: 0 } };
 const make = (n: number) => createWorld(LEVELS[n - 1]);
@@ -104,5 +104,14 @@ describe('phone and neighbour', () => {
   });
   it('does nothing when Mom passes before Solomiia has set it off', () => {
     const { w, it } = setUp(9); w.player.pos = w.maze.find('S')[0].pos; w.mom.pos = w.maze.momSpot(it.pos); step(w, DT, still); expect(w.mom.state).toBe('chase');
+  });
+});
+
+describe('starting from scratch', () => {
+  it('forgets levels, stars and outfits for good, and keeps only the sound setting', () => {
+    const box = new Map<string, string>(); (globalThis as { localStorage?: unknown }).localStorage = { getItem: (k: string) => box.get(k) ?? null, setItem: (k: string, v: string) => void box.set(k, v) };
+    const s = { ...afterWin(afterWin(freshSave(), 1, true), 6, true), muted: true }; expect(hasProgress(s)).toBe(true);
+    const after = resetSave(s); expect(after).toEqual({ ...freshSave(), muted: true }); expect(loadSave()).toEqual(after); expect(hasProgress(after)).toBe(false);
+    delete (globalThis as { localStorage?: unknown }).localStorage;
   });
 });

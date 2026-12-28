@@ -16,6 +16,10 @@ See the [README of the collection](../../README.md): how to start it, play it on
 
 Up + Left or Right keeps turning, in a full circle if you hold it. Left or Right alone is a quarter turn; next to a wall she runs on along it and takes the next opening on that side. Up is straight ahead. She turns only while a button is pressed.
 
+## Levels and progress
+
+Every level can be picked from the start (star button on the title screen). **Play** continues after the last level won. The bin at the top right of the level screen starts from scratch, after asking: stars, outfits and progress are deleted, only the sound setting stays. Progress is stored in the browser.
+
 ## Change the balance
 
 Every balance value is in [`src/config.ts`](src/config.ts). The useful ones:

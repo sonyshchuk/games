@@ -5,6 +5,7 @@ export const SVG = {
   mute: '<svg viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="m16 9 6 6m0-6-6 6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
   back: '<svg viewBox="0 0 24 24"><path d="M14 5 7 12l7 7" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>',
   games: '<svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2.5"/><rect x="13" y="3" width="8" height="8" rx="2.5"/><rect x="3" y="13" width="8" height="8" rx="2.5"/><rect x="13" y="13" width="8" height="8" rx="2.5"/></svg>',
+  trash: '<svg viewBox="0 0 24 24"><path d="M9 3h6l1 2h4a1 1 0 0 1 0 2.500H4A1 1 0 0 1 4 5h4z"/><path d="M5.500 9h13l-1 11a1.800 1.800 0 0 1-1.800 1.600H8.300A1.800 1.800 0 0 1 6.500 20z"/></svg>',
   bell: '<svg viewBox="0 0 24 24"><path d="M12 2.5a1.6 1.6 0 0 1 1.600 1.600v.7A6.200 6.200 0 0 1 18.200 10.800v4l1.900 2.700H3.900l1.900-2.700v-4a6.200 6.200 0 0 1 4.600-6v-.7A1.600 1.600 0 0 1 12 2.500zM9.400 18.800h5.200a2.600 2.600 0 0 1-5.200 0z"/></svg>',
   home: '<svg viewBox="0 0 24 24"><path d="M12 3 2.5 11.5h2.7V20c0 .6.4 1 1 1H10v-6h4v6h3.8c.6 0 1-.4 1-1v-8.5h2.7z"/></svg>',
   again: '<svg viewBox="0 0 24 24"><path d="M19 12a7 7 0 1 1-2.5-5.4" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M20.5 2.5v7h-7z"/></svg>',

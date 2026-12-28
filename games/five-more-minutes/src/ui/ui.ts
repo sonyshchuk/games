@@ -2,14 +2,14 @@ import './style.css';
 import * as THREE from 'three';
 import { CONFIG, PIGS } from '../config';
 import { LEVELS, type OutfitId } from '../levels';
-import type { Save } from '../save';
+import { hasProgress, type Save } from '../save';
 import { dist } from '../sim/maze';
 import { roundness } from '../sim/pigs';
 import type { World } from '../sim/types';
 import { SVG } from './icons';
 
 export type Icons = Record<string, string>;
-export interface Actions { play(n: number): void; levels(): void; title(): void; wardrobe(): void; resume(): void; pause(): void; mute(): void; wear(o: OutfitId): void; skip(): void; click(): void }
+export interface Actions { play(n: number): void; levels(): void; title(): void; wardrobe(): void; resume(): void; pause(): void; mute(): void; wear(o: OutfitId): void; skip(): void; click(): void; reset(): void; askReset(): void }
 const el = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
@@ -44,10 +44,12 @@ export class UI {
       <button class="big soft" data-act="levels" aria-label="Levels">${SVG.star.replace('<svg', '<svg')}</button><button class="big soft" data-act="wardrobe" aria-label="Outfits">${SVG.hat}</button><button class="round" data-mute aria-label="Sound"></button></div></div>`, s);
   }
   levels(s: Save) {
-    this.show(`<div class="screen"><button class="round back" data-act="title" aria-label="Back">${SVG.back}</button><h2>Where to?</h2><div class="levels">${LEVELS.map(l => {
-      const locked = l.id > s.unlocked;
-      return `<button class="lv ${locked ? 'locked' : ''}" ${locked ? 'disabled' : `data-act="play" data-n="${l.id}"`} style="--c:${l.palette.tint}"><div class="pic" style="${locked ? '' : `background-image:${this.icon('level' + l.id)}`}">${locked ? SVG.lock : ''}</div><span class="n">${l.id}</span>${s.stars.includes(l.id) ? `<span class="star">${SVG.star}</span>` : ''}${l.name}</button>`;
-    }).join('')}</div></div>`, s);
+    this.show(`<div class="screen"><button class="round back" data-act="title" aria-label="Back">${SVG.back}</button>${hasProgress(s) ? `<button class="round corner" data-act="askReset" aria-label="Start from scratch">${SVG.trash}</button>` : ''}<h2>Where to?</h2><div class="levels">${LEVELS.map(l =>
+      `<button class="lv" data-act="play" data-n="${l.id}" style="--c:${l.palette.tint}"><div class="pic" style="background-image:${this.icon('level' + l.id)}"></div><span class="n">${l.id}</span>${s.stars.includes(l.id) ? `<span class="star">${SVG.star}</span>` : ''}${l.name}</button>`).join('')}</div></div>`, s);
+  }
+  /** Asks first, because stars and outfits cannot be brought back. */
+  askReset(s: Save) {
+    this.show(`<div class="screen dim"><h2>Start from scratch?</h2><p class="note">All stars and outfits will be gone.</p><div class="row"><button class="big soft" data-act="levels">Keep them</button><button class="big stop" data-act="reset">${SVG.trash} Start over</button></div></div>`, s);
   }
   wardrobe(s: Save) {
     this.show(`<div class="screen wardrobe"><button class="round back" data-act="title" aria-label="Back">${SVG.back}</button><div class="fits">${LEVELS.map(l => {

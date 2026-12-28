@@ -5,7 +5,7 @@ import { CONFIG, PIGS } from './config';
 import { InputManager, Steering } from './input';
 import { LEVELS, type OutfitId } from './levels';
 import { feeler } from './sim/player';
-import { afterWin, loadSave, storeSave, toggleWorn } from './save';
+import { afterWin, loadSave, resetSave, storeSave, toggleWorn } from './save';
 import { carryOf, createWorld, step, timeScale } from './sim/game';
 import { dist, Maze } from './sim/maze';
 import type { GameEvent, World } from './sim/types';
@@ -37,7 +37,7 @@ export class App {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping;
     this.ui = new UI({ play: n => this.start(n), levels: () => this.menu('levels'), title: () => this.menu('title'), wardrobe: () => this.menu('wardrobe'), resume: () => this.resume(), pause: () => this.pause(),
-      mute: () => { this.save.muted = !this.save.muted; storeSave(this.save); this.audio.setMuted(this.save.muted); this.ui.setMuted(this.save.muted); }, wear: o => this.wear(o), skip: () => this.finishEnding(), click: () => { this.audio.unlock(); this.audio.click(); } });
+      mute: () => { this.save.muted = !this.save.muted; storeSave(this.save); this.audio.setMuted(this.save.muted); this.ui.setMuted(this.save.muted); }, wear: o => this.wear(o), skip: () => this.finishEnding(), reset: () => this.reset(), askReset: () => this.ui.askReset(this.save), click: () => { this.audio.unlock(); this.audio.click(); } });
     this.input = new InputManager(document.querySelector('#stickzone')!, document.querySelector('#stick')!, document.querySelector('#knob')!, { capybara: document.querySelector('#b-capybara')!, johnson: document.querySelector('#b-johnson')! });
     this.input.onPause = () => { if (this.mode === 'play') this.pause(); else if (this.mode === 'pause') this.resume(); }; this.input.onTouch = () => document.body.classList.add('touch');
     if (matchMedia('(pointer: coarse)').matches) { this.input.touch = true; document.body.classList.add('touch'); }
@@ -65,6 +65,7 @@ export class App {
     this.ui.hudOn(false); this.ui[which](this.save); this.audio.startMusic(0);
   }
   wear(o: OutfitId) { this.save.worn = toggleWorn(this.save.worn, o); storeSave(this.save); this.cast.dress(this.save.worn); this.ui.wardrobe(this.save); }
+  reset() { this.save = resetSave(this.save); this.cast.dress([]); this.menu('title'); }
   start(n: number) {
     // Caught in the long school level: whatever is packed stays packed.
     const before = this.world; this.dropKids(); this.world = createWorld(LEVELS[n - 1], before?.status === 'caught' && before.level.id === n ? carryOf(before) : null); this.build(n); this.told = false; const w = this.world; this.cast.reset(); this.cast.dress(this.save.worn); this.cast.snap(w); fadeUniforms.uFade.value = 1;

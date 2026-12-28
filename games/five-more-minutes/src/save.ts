@@ -8,7 +8,11 @@ export function loadSave(): Save {
   catch { return freshSave(); }
 }
 export function storeSave(s: Save) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* private mode: play on without saving */ } }
-/** Winning always unlocks the next level; only the mission gives the star and outfit. */
+/** Is there anything to lose by starting from scratch? */
+export const hasProgress = (s: Save) => s.unlocked > 1 || s.stars.length > 0 || s.outfits.length > 0 || s.finished;
+/** Everything back to the first day; only the sound setting stays. */
+export function resetSave(s: Save): Save { const f = { ...freshSave(), muted: s.muted }; storeSave(f); return f; }
+/** `unlocked` is where the Play button continues; every level can be picked from the menu. Winning always moves it on to the next level; only the mission gives the star and outfit. */
 export function afterWin(s: Save, level: number, mission: boolean): Save {
   const o = LEVELS[level - 1].outfit, add = <T>(a: T[], x: T) => (a.includes(x) ? a : [...a, x]);
   return { ...s, unlocked: Math.max(s.unlocked, Math.min(LEVELS.length, level + 1)), finished: s.finished || level === LEVELS.length,
