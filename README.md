@@ -69,4 +69,6 @@ Games share the web address, so each must save its progress under a `localStorag
 
 ## Publish
 
-Run `npm run build` and upload the **contents** of `dist/` to any static host (Netlify Drop, GitHub Pages, itch.io). Players need only a browser.
+**GitHub Pages:** in the repository's Settings → Pages, set Source to "GitHub Actions" once. After that, every push to `main` is tested and published by `.github/workflows/pages.yml`.
+
+**Anywhere else:** run `npm run build` and upload the **contents** of `dist/` to any static host (Netlify Drop, itch.io). Players need only a browser.
