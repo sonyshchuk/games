@@ -13,6 +13,9 @@ export interface Actions { play(n: number): void; levels(): void; title(): void;
 const el = (html: string) => { const t = document.createElement('template'); t.innerHTML = html.trim(); return t.content.firstElementChild as HTMLElement; };
 const $ = <T extends HTMLElement = HTMLElement>(s: string) => document.querySelector<T>(s)!;
 
+/** The start page with all games. */
+const HUB = '../../index.html', hubButton = (place: string) => `<a class="round ${place}" href="${HUB}" aria-label="All games">${SVG.games}</a>`;
+
 export class UI {
   root = $('#ui'); hud: HTMLElement; screen: HTMLElement | null = null; icons: Icons = {};
   private bubbles: { node: HTMLElement; until: number; at: () => THREE.Vector3 }[] = [];
@@ -40,7 +43,7 @@ export class UI {
   close() { this.screen?.remove(); this.screen = null; }
   hudOn(on: boolean) { this.hud.classList.toggle('hide', !on); if (!on) { this.hud.classList.remove('near', 'one'); this.bubbles.forEach(b => b.node.remove()); this.bubbles = []; } }
   title(s: Save) {
-    this.show(`<div class="screen title"><a class="round back" href="../../index.html" aria-label="All games">${SVG.games}</a><h1>5 more minutes,<em>pleeease!</em></h1><div class="row"><button class="big wake" data-act="play" data-n="${s.unlocked}">${SVG.play} Play</button>
+    this.show(`<div class="screen title">${hubButton('back')}<h1>5 more minutes,<em>pleeease!</em></h1><div class="row"><button class="big wake" data-act="play" data-n="${s.unlocked}">${SVG.play} Play</button>
       <button class="big soft" data-act="levels" aria-label="Levels">${SVG.star.replace('<svg', '<svg')}</button><button class="big soft" data-act="wardrobe" aria-label="Outfits">${SVG.hat}</button><button class="round" data-mute aria-label="Sound"></button></div></div>`, s);
   }
   levels(s: Save) {
@@ -58,13 +61,13 @@ export class UI {
     }).join('')}</div></div>`, s);
   }
   paused(s: Save, n: number) {
-    this.show(`<div class="screen dim"><button class="big wake" data-act="resume">${SVG.play} Play</button><div class="row"><button class="big soft" data-act="play" data-n="${n}" aria-label="Restart">${SVG.again}</button><button class="big soft" data-act="levels" aria-label="Levels">${SVG.home}</button><button class="round" data-mute aria-label="Sound"></button></div></div>`, s);
+    this.show(`<div class="screen dim"><button class="big wake" data-act="resume">${SVG.play} Play</button><div class="row"><button class="big soft" data-act="play" data-n="${n}" aria-label="Restart">${SVG.again}</button><button class="big soft" data-act="levels" aria-label="Levels">${SVG.star}</button><button class="round" data-mute aria-label="Sound"></button></div><a class="big soft exit" href="${HUB}">${SVG.games} Exit</a></div>`, s);
   }
   ending(s: Save) { this.show('<div class="screen ending"></div>', s); }
   skippable() { if (this.screen && !$('#skip')) this.screen.append(el(`<button class="round" id="skip" data-act="skip" aria-label="Skip">${SVG.play}</button>`)); }
-  caught(s: Save, n: number) { this.show(`<div class="screen result"><button class="big wake" data-act="play" data-n="${n}">5 more minutes, pleeease!</button><button class="round back" data-act="levels" aria-label="Levels">${SVG.home}</button></div>`, s); }
+  caught(s: Save, n: number) { this.show(`<div class="screen result"><button class="big wake" data-act="play" data-n="${n}">5 more minutes, pleeease!</button><button class="round back" data-act="levels" aria-label="Levels">${SVG.home}</button>${hubButton('corner')}</div>`, s); }
   won(s: Save, n: number, mission: boolean, outfit: OutfitId) {
-    this.show(`<div class="screen result"><h2>You did it!</h2>${mission ? `<div class="row"><div class="starbig">${SVG.star}</div><div class="prize" style="background-image:${this.icon(outfit)}"></div></div>` : ''}
+    this.show(`<div class="screen result">${hubButton('corner')}<h2>You did it!</h2>${mission ? `<div class="row"><div class="starbig">${SVG.star}</div><div class="prize" style="background-image:${this.icon(outfit)}"></div></div>` : ''}
       <div class="row"><button class="big soft" data-act="play" data-n="${n}" aria-label="Again">${SVG.again}</button>${n < LEVELS.length ? `<button class="big wake" data-act="play" data-n="${n + 1}">${SVG.play} Next</button>` : `<button class="big wake" data-act="levels">${SVG.star}</button>`}</div></div>`, s);
     for (let i = 0; i < 40; i++) { const c = el('<i class="confetti"></i>'); c.style.cssText = `left:${Math.random() * 100}%;background:hsl(${Math.random() * 360} 90% 60%);animation-duration:${2 + Math.random() * 2.5}s;animation-delay:${Math.random()}s`; this.screen!.append(c); }
   }

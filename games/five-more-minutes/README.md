@@ -13,6 +13,7 @@ See the [README of the collection](../../README.md): how to start it, play it on
 | Run | Arrows or WASD | Joystick on the left |
 | Capybara / Johnson poops | 1 / 2 | Buttons on the right |
 | Pause | Esc | Pause button |
+| Leave the level | Pause, then Exit (back to all games) | the same |
 
 Up + Left or Right keeps turning, in a full circle if you hold it. Left or Right alone is a quarter turn; next to a wall she runs on along it and takes the next opening on that side. Up is straight ahead. She turns only while a button is pressed.
 
