@@ -33,8 +33,8 @@ export function updateMom(w: World, dt: number) {
     m.job = w.queue.shift()!; m.state = 'toPoop'; m.path = []; m.replanIn = 0; m.pause = 0; m.distraction = null;
     m.gasp = 0.7; w.events.push({ type: 'gasp', pig: m.job.pig });
   }
-  const speed = c.speed[w.level.id - 1] * (m.sprint > 0 ? c.sprint : 1);
-  if (m.state === 'cleaning' || m.state === 'distracted' || m.gasp > 0 || m.breath > 0) m.run = 0;
+  const speed = c.speed[w.level.id - 1] * (m.sprint > 0 ? c.sprint : 1) * (w.school?.hall.momIn ? CONFIG.school.tiptoe : 1);
+  if (m.state === 'cleaning' || m.state === 'distracted' || m.state === 'watch' || m.gasp > 0 || m.breath > 0) m.run = 0;
   // Solomiia slipped into a classroom: Mom loses her and looks elsewhere until she comes out again.
   if (w.safe && m.state === 'chase' && m.delay <= 0) { m.state = 'search'; m.path = []; m.search = searchSpot(w); w.events.push({ type: 'hide' }); }
   else if (!w.safe && m.state === 'search') { m.state = 'chase'; m.path = []; m.replanIn = 0; w.events.push({ type: 'spotted' }); }

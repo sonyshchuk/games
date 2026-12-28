@@ -5,8 +5,8 @@ import { fadeable } from './fade';
 
 export interface Part { geometry: THREE.BufferGeometry; material: THREE.Material }
 export interface CharacterFile { scene: THREE.Object3D; animations: THREE.AnimationClip[] }
-export type ActorId = 'solomiia' | 'mom' | 'capybara' | 'johnson';
-const CHARACTERS: ActorId[] = ['solomiia', 'mom', 'capybara', 'johnson'];
+export type ActorId = 'solomiia' | 'mom' | 'capybara' | 'johnson' | 'dad';
+const CHARACTERS: ActorId[] = ['solomiia', 'mom', 'capybara', 'johnson', 'dad'];
 
 /** Everything that comes out of Blender. Props are `poop`, `toy0`...; level pieces are `1:wall_a`, `1:gap`... */
 export class Assets {

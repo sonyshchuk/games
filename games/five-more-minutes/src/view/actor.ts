@@ -6,7 +6,7 @@ export type EarMood = 'up' | 'back' | 'flat' | 'droopy';
 export type { ActorId };
 /** [tilt towards the front, fall outwards] in radians */
 const EARS: Record<EarMood, [number, number]> = { up: [0, 0], back: [-0.75, 0.15], flat: [-0.55, 1.15], droopy: [0.5, 1.0] };
-const LOOK: Record<ActorId, string> = { solomiia: 'happy', mom: 'determined', capybara: 'neutral', johnson: 'neutral' };
+const LOOK: Record<ActorId, string> = { solomiia: 'happy', mom: 'determined', capybara: 'neutral', johnson: 'neutral', dad: '' };
 /** Outfit -> who wears it, on which bone, at which offset (metres, bone space of the model at rest). */
 export const WEAR: Record<OutfitId, { who: ActorId; bone: string; pos: [number, number, number]; rot?: [number, number, number]; scale: number }> = {
   pirate: { who: 'capybara', bone: 'head', pos: [0, 0.08, 0.06], rot: [-0.08, 0, 0], scale: 0.64 },
@@ -57,7 +57,7 @@ export class Actor {
     for (const c of f.animations) this.actions.set(c.name.split('_').pop()!, this.mixer.clipAction(c));
     if (id === 'solomiia') for (const [n, side] of [['ear_L', 1], ['ear_R', -1]] as const) { const bone = this.bones.get(n)!; this.earBones.push({ bone, side, rest: bone.quaternion.clone() }); }
     if (id === 'capybara' || id === 'johnson') { this.root.updateMatrixWorld(true); this.headFix = this.bones.get('head')!.getWorldQuaternion(new THREE.Quaternion()).invert(); }
-    if (id === 'mom') { this.root.updateMatrixWorld(true); for (const h of ['L', 'R'] as Hand[]) { // the fist at rest: thumb side to the front, fingers down the arm
+    if (id === 'mom' || id === 'dad') { this.root.updateMatrixWorld(true); for (const h of ['L', 'R'] as Hand[]) { // the fist at rest: thumb side to the front, fingers down the arm
       const b = this.bones.get('hand_' + h)!, q = b.getWorldQuaternion(new Qt()), down = b.getWorldPosition(new V3()).sub(this.bones.get('arm_lower_' + h)!.getWorldPosition(new V3())).normalize();
       this.fist[h] = q.invert().multiply(frame(new V3(0, 0, 1), down)); } }
     this.setFace(LOOK[id]); this.play('Idle', { fade: 0 }); this.mixer.update(Math.random());
@@ -69,6 +69,9 @@ export class Actor {
     const old = this.now; this.clip = clip; this.now = a; a.reset(); a.setLoop(o.once ? THREE.LoopOnce : THREE.LoopRepeat, Infinity); a.clampWhenFinished = !!o.once; a.play();
     if (old && old !== a) { const f = o.fade ?? 0.16; if (f) { a.enabled = true; old.crossFadeTo(a, f, false); } else old.stop(); }
   }
+  /** Far away, a figure does without its shadow. */
+  shadow(on: boolean) { if (on !== this.casting) { this.casting = on; this.root.traverse(o => { if (o instanceof THREE.Mesh) o.castShadow = on; }); } }
+  private casting = true;
   setFace(f: string) { this.face = f; }
   setRound(v: number) { this.round = v; }
   /** Hangs a prop on a bone; `null` takes it off again. */

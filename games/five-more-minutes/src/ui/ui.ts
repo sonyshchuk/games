@@ -24,7 +24,7 @@ export class UI {
     this.hud = el(`<div id="hud" class="hide"><div id="vig"></div><div id="stickzone"><div id="stick"><div id="knob"></div></div></div>
       <div id="mission"></div><div id="mirror"></div><div id="timer"><i></i><span></span></div>
       <div class="arrow" id="a-mission"><div class="pt"></div><div class="ic"></div></div><div class="arrow" id="a-mom"><div class="pt"></div><div class="ic"></div></div>
-      <div id="hint"></div><div id="banner"></div><div id="neartime"><b></b></div>
+      <div id="hint"></div><div id="banner"></div><div id="rec"><i></i><b>REC</b><span></span></div><div id="neartime"><b></b></div>
       <button class="pigbtn" id="b-capybara" aria-label="Capybara poop"><div class="face"></div><kbd>1</kbd></button><button class="pigbtn" id="b-johnson" aria-label="Johnson poop"><div class="face"></div><kbd>2</kbd></button>
       <div id="corner"><button class="round" data-mute aria-label="Sound"></button><button class="round" id="pause" aria-label="Pause">${SVG.pause}</button></div></div>`);
     this.root.append(this.hud, el(`<div id="turn">${SVG.turn}<b>Turn your phone!</b></div>`), el('<div id="load"><div><b></b></div></div>'));
@@ -41,7 +41,7 @@ export class UI {
   icon(k: string) { return this.icons[k] ? `url(${this.icons[k]})` : 'none'; }
   private show(html: string, save: Save) { this.screen?.remove(); this.screen = el(html); this.root.insertBefore(this.screen, $('#turn')); this.setMuted(save.muted); }
   close() { this.screen?.remove(); this.screen = null; }
-  hudOn(on: boolean) { this.hud.classList.toggle('hide', !on); if (!on) { this.hud.classList.remove('near', 'one'); this.bubbles.forEach(b => b.node.remove()); this.bubbles = []; } }
+  hudOn(on: boolean) { this.hud.classList.toggle('hide', !on); if (!on) { this.hud.classList.remove('near', 'one', 'show'); this.bubbles.forEach(b => b.node.remove()); this.bubbles = []; } }
   title(s: Save) {
     this.show(`<div class="screen title">${hubButton('back')}<h1>5 more minutes,<em>pleeease!</em></h1><div class="row"><button class="big wake" data-act="play" data-n="${s.unlocked}">${SVG.play} Play</button>
       <button class="big soft" data-act="levels" aria-label="Levels">${SVG.star.replace('<svg', '<svg')}</button><button class="big soft" data-act="wardrobe" aria-label="Outfits">${SVG.hat}</button><button class="round" data-mute aria-label="Sound"></button></div></div>`, s);
@@ -77,18 +77,20 @@ export class UI {
     this.bubbles.push({ node, until: performance.now() + secs * 1000, at }); requestAnimationFrame(() => node.classList.add('on'));
   }
   updateBubbles(cam: THREE.Camera) {
-    const W = innerWidth, H = innerHeight, now = performance.now();
+    const W = innerWidth, H = innerHeight, now = performance.now(), box = this.mirrorOn ? $('#mirror').getBoundingClientRect() : null;
+    // Mom speaks next to the mirror: anybody else's words go below hers.
+    const clearOf = (y: number, x: number, h: number) => (box && x < box.right + 380 && y + h > box.top && y < box.top + box.height * 0.42 + 34 ? box.top + box.height * 0.42 + 40 : y);
     this.bubbles = this.bubbles.filter(b => { if (now < b.until) return true; b.node.remove(); return false; });
     for (const b of this.bubbles) {
       const w = b.node.offsetWidth, h = b.node.offsetHeight; const beside = this.mirrorOn && b.node.dataset.k === 'mom'; b.node.classList.toggle('side', beside);
       if (beside) { const r = $('#mirror').getBoundingClientRect(); b.node.style.transform = `translate(${r.right + 14}px,${r.top + r.height * 0.42 - h / 2}px)`; continue; }
       const p = this.project(b.at(), cam);
-      if (b.node.dataset.k === 'kid' && (p.behind || p.y > H - 40 || p.y < 0)) { // a friend talking to Mom behind us: under Mom's own words, next to the mirror
+      if (b.node.dataset.k !== 'mom' && (p.behind || p.y > H - 40 || p.y < 0)) { // a friend talking to Mom behind us: under Mom's own words, next to the mirror
         const r = $('#mirror').getBoundingClientRect(); b.node.style.visibility = this.mirrorOn ? '' : 'hidden'; b.node.style.transform = `translate(${r.right + 14}px,${r.top + r.height * 0.42 + 34}px)`; continue;
       }
       b.node.style.visibility = '';
       if (p.behind || p.y > H + 60) { b.node.style.transform = `translate(${Math.max(12, W / 2 - 130 - w / 2)}px,${H - 118 - h}px)`; continue; } // she is behind us: speak from her arrow
-      const x = Math.max(12, Math.min(W - w - 12, p.x - w / 2)), y = Math.max(70, Math.min(H * 0.72 - h, p.y - h - 18)); b.node.style.transform = `translate(${x}px,${y}px)`;
+      const x = Math.max(12, Math.min(W - w - 12, p.x - w / 2)), y = clearOf(Math.max(70, Math.min(H * 0.72 - h, p.y - h - 18)), x, h); b.node.style.transform = `translate(${x}px,${y}px)`;
     }
   }
   onScreen(at: THREE.Vector3, cam: THREE.Camera) { const p = this.project(at, cam); return !p.behind && p.x > 30 && p.x < innerWidth - 30 && p.y > 30 && p.y < innerHeight - 40; }
@@ -116,6 +118,7 @@ export class UI {
   updateHud(w: World, cam: THREE.Camera) {
     const t = $('#timer'), s = Math.ceil(w.time); t.lastElementChild!.textContent = `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
     (t.firstElementChild as HTMLElement).style.setProperty('--p', `${w.time / w.level.time * 100}%`); t.classList.toggle('low', w.time < 10); t.classList.toggle('safe', w.safe);
+    const show = w.school?.hall.show ?? 0; this.hud.classList.toggle('show', show > 0); if (show) $('#rec').lastElementChild!.textContent = `0:${String(Math.floor(CONFIG.school.show - show)).padStart(2, '0')}`;
     const items = w.items.filter(i => i.kind === 'mission'), sig = `${w.level.id}|${items.map(i => +i.taken).join('')}|${this.icon(items[0].mission! + 0).length}`;
     if (sig !== this.missionSig) { this.missionSig = sig; $('#mission').classList.toggle('many', items.length > 5); $('#mission').innerHTML = items.map(i => `<div class="slot ${i.taken ? 'got' : ''}" style="background-image:${this.icon(i.mission! + i.variant)}"></div>`).join(''); }
     for (const id of PIGS) {

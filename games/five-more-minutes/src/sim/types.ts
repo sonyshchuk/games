@@ -1,8 +1,8 @@
 import type { PigId } from '../config';
 import type { LevelDef, MissionKind } from '../levels';
-import type { Maze, Vec } from './maze';
+import type { Maze, Rect, Vec } from './maze';
 
-export type MomState = 'chase' | 'toPoop' | 'cleaning' | 'distracted' | 'search' | 'lunge';
+export type MomState = 'chase' | 'toPoop' | 'cleaning' | 'distracted' | 'search' | 'watch' | 'lunge';
 export interface PlayerState {
   pos: Vec; vel: Vec; dir: Vec; boost: number; slow: number; slowCool: number; still: number; inGap: number;
   boostKind: 'ice' | 'wheels' | null; history: Vec[];
@@ -23,11 +23,13 @@ export interface Kid {
   id: number; variant: number; pos: Vec; dir: Vec; speed: number; state: 'stroll' | 'home' | 'away' | 'helper' | 'talk';
   path: Vec[]; replanIn: number; timer: number; /** until the next high five */ cool: number; wave: number;
 }
-export interface School { kids: Kid[]; phase: 'lesson' | 'break'; left: number; bumpCool: number; seed: number; talker: number | null }
+/** The hall with the school play. */
+export interface Hall { rect: Rect; stage: Rect; spot: Vec; dad: Vec; /** seconds left of Solomiia's performance */ show: number; /** until she can perform again */ cool: number; dadCool: number; momIn: boolean }
+export interface School { hall: Hall; kids: Kid[]; phase: 'lesson' | 'break'; left: number; bumpCool: number; seed: number; talker: number | null }
 export type GameEvent =
   | { type: 'poop'; poop: Poop; auto: boolean } | { type: 'gasp'; pig: PigId } | { type: 'cleanStart'; pig: PigId } | { type: 'cleanEnd'; pig: PigId }
   | { type: 'nearStart' } | { type: 'nearEnd'; escaped: boolean } | { type: 'pick'; item: Item } | { type: 'slow'; item: Item }
-  | { type: 'bell'; phase: 'lesson' | 'break' } | { type: 'five'; kid: Kid } | { type: 'show'; kid: Kid } | { type: 'bump'; kid: Kid } | { type: 'hide' } | { type: 'spotted' }
+  | { type: 'bell'; phase: 'lesson' | 'break' } | { type: 'five'; kid: Kid } | { type: 'show'; kid: Kid } | { type: 'bump'; kid: Kid } | { type: 'hide' } | { type: 'show-on' } | { type: 'show-off' } | { type: 'dad' } | { type: 'tiptoe' } | { type: 'spotted' }
   | { type: 'missionDone' } | { type: 'refill'; pigs: PigId[] } | { type: 'ring'; item: Item } | { type: 'distract'; item: Item } | { type: 'alert' } | { type: 'caught' } | { type: 'won' } | { type: 'yarn'; item: Item };
 export type Status = 'playing' | 'caught' | 'won';
 export interface World {

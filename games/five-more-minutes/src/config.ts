@@ -45,6 +45,10 @@ export const CONFIG = {
     five: 1.25, fiveCool: 25, talk: 4, helpers: 2, giveUp: 14,
     /** How far Mom wanders off while Solomiia hides in a classroom (m). */
     searchFar: 24,
+    /** The play in the hall. On stage Solomiia performs for `show` seconds while everybody watches, then the stage rests for `showCool`. */
+    show: 8, showCool: 50, spot: 1.5,
+    /** Dad stops Mom for `dadHold` seconds when she comes within `dadNear` metres; `tiptoe` is how much slower she is in the hall. */
+    dadHold: 5, dadNear: 2.3, dadCool: 25, tiptoe: 0.6,
     /** Seconds between packing the last thing and the end. */
     finish: 2.5,
   },

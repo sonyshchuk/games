@@ -1,7 +1,8 @@
 import { CONFIG } from '../config';
 import type { LevelDef } from '../levels';
 import { dist, norm, type Maze, type Vec } from './maze';
-import type { Kid, School, World } from './types';
+import { inRect } from './maze';
+import type { Hall, Kid, School, World } from './types';
 
 const rnd = (s: School) => { s.seed = (s.seed * 16807) % 2147483647; return s.seed / 2147483647; };
 /** Middles of all corridor cells, where grown-ups can walk too. */
@@ -10,7 +11,9 @@ const doors = (m: Maze) => m.find('k').filter(k => m.neighbours(k.c, k.r, true).
 
 export function createSchool(level: LevelDef, m: Maze, start: Vec, seed: number): School | null {
   if (!level.school) return null;
-  const C = CONFIG.school, s: School = { kids: [], phase: 'lesson', left: C.lessonTime, bumpCool: 0, seed: seed * 7919 + 1, talker: null }, spots = corridor(m).filter(p => dist(p, start) > 14);
+  const [c0, r0, c1, r1] = level.school.hall.map(x => x * 2 + 1), a = m.rect(c0, r0), b = m.rect(c1, r1), s0 = m.rect(c0 + 2, r0), s1 = m.rect(c1 - 2, r0), mid = m.pos((c0 + c1) / 2, r0), aisle = m.pos((c0 + c1) / 2, r0 + 2);
+  const hall: Hall = { rect: { ...a, x1: b.x1, z1: b.z1 }, stage: { ...s0, x1: s1.x1 }, spot: { x: mid.x, z: mid.z + 0.2 }, dad: { x: aisle.x - 1.25, z: aisle.z + 0.9 }, show: 0, cool: 0, dadCool: 0, momIn: false };
+  const C = CONFIG.school, s: School = { hall, kids: [], phase: 'lesson', left: C.lessonTime, bumpCool: 0, seed: seed * 7919 + 1, talker: null }, spots = corridor(m).filter(p => dist(p, start) > 14 && !inRect(p, hall.rect));
   for (let i = 0; i < C.kids.break; i++) {
     const p = spots[Math.floor(rnd(s) * spots.length)];
     s.kids.push({ id: i, variant: i % 4, pos: { ...p }, dir: { x: 0, z: 1 }, speed: 0, state: i < C.kids.lesson ? 'stroll' : 'away', path: [], replanIn: 0, timer: 0, cool: 0, wave: 0 });
@@ -39,7 +42,7 @@ export function updateSchool(w: World, dt: number) {
       else if (s.phase === 'lesson' && k.state === 'stroll') { k.state = 'home'; const door = doors(m).sort((a, b) => dist(a, k.pos) - dist(b, k.pos))[0]; k.path = m.path(k.pos, door, true); }
     }
   }
-  const spots = corridor(m), here = s.phase === 'break' ? spots.filter(q => dist(q, p.pos) < 17) : [], helpers = s.kids.filter(k => k.state === 'helper' || k.state === 'talk').length;
+  const spots = corridor(m).filter(q => !inRect(q, s.hall.rect)), here = s.phase === 'break' ? spots.filter(q => dist(q, p.pos) < 17) : [], helpers = s.kids.filter(k => k.state === 'helper' || k.state === 'talk').length;
   for (const k of s.kids) if (k.state !== 'away') k.pos = m.collide(k.pos, 0.28, true);
   for (const k of s.kids) {
     k.cool = Math.max(0, k.cool - dt); k.wave = Math.max(0, k.wave - dt); if (k.state === 'away') continue;
@@ -60,6 +63,26 @@ export function updateSchool(w: World, dt: number) {
     // A high five sends the friend off to keep Mom busy.
     if (!k.cool && k.state === 'stroll' && helpers < C.helpers && !w.safe && dist(k.pos, p.pos) < C.five) { k.state = 'helper'; k.timer = C.giveUp; k.replanIn = 0.35; k.wave = 0.6; k.path = []; w.events.push({ type: 'five', kid: k }); continue; }
     if (!s.bumpCool && (w.mom.state === 'chase' || w.mom.state === 'search') && w.mom.speed > 0.5 && dist(k.pos, w.mom.pos) < C.bumpRadius) { s.bumpCool = C.bumpCool + C.bump; w.mom.pause = C.bump; w.mom.run = 0; w.events.push({ type: 'bump', kid: k }); }
+  }
+}
+/** Height of the floor: the stage is a little higher. */
+export function stageLift(w: World, p: Vec) {
+  const s = w.school?.hall.stage; if (!s) return 0; const e = 0.45, k = Math.min(p.x - s.x0, s.x1 - p.x, p.z - s.z0 + 9, s.z1 - p.z) / e + 0.5; return 0.3 * Math.max(0, Math.min(1, k)) * (p.z > s.z0 - 0.5 ? 1 : 0);
+}
+/** The school play: Solomiia may join in, and nobody disturbs it, not even Mom. */
+export function updateHall(w: World, dt: number, moving: boolean) {
+  const h = w.school!.hall, C = CONFIG.school, m = w.mom; h.dadCool = Math.max(0, h.dadCool - dt); if (!h.show) h.cool = Math.max(0, h.cool - dt);
+  if (h.show > 0) {
+    h.show = Math.max(0, h.show - dt); if (moving && h.show < C.show - 1.5) h.show = 0; // running off ends the performance
+    if (m.state === 'chase' || m.state === 'search') { m.state = 'watch'; m.speed = 0; m.run = 0; }
+    if (!h.show) { // applause, and carrots for the pigs
+      h.cool = C.showCool; if (m.state === 'watch') { m.state = 'chase'; m.path = []; m.replanIn = 0; m.breath = 1.5; } w.near.armed = true;
+      const empty = Object.values(w.pigs).filter(g => !g.loaded); for (const g of empty) { g.loaded = true; g.snacks = 0; } for (const g of Object.values(w.pigs)) g.eating = 1.4; w.events.push({ type: 'show-off' }); if (empty.length) w.events.push({ type: 'refill', pigs: empty.map(g => g.id) });
+    }
+  } else if (!h.cool && !w.near.active && dist(w.player.pos, h.spot) < C.spot) { h.show = C.show; w.player.dir = { x: 0, z: 1 }; w.player.vel = { x: 0, z: 0 }; w.events.push({ type: 'show-on' }); }
+  const inside = inRect(m.pos, h.rect); if (inside && !h.momIn && m.state === 'chase') w.events.push({ type: 'tiptoe' }); h.momIn = inside;
+  if (m.state === 'chase' && m.delay <= 0 && !h.dadCool && !w.near.active && !w.queue.length && dist(m.pos, h.dad) < C.dadNear) {
+    h.dadCool = C.dadCool + C.dadHold; m.state = 'distracted'; m.distraction = null; m.timer = m.total = C.dadHold; m.speed = 0; m.dir = norm({ x: h.dad.x - m.pos.x, z: h.dad.z - m.pos.z }); w.school!.talker = null; w.events.push({ type: 'dad' });
   }
 }
 /** Where Mom looks next while Solomiia is hidden: a corridor cell well away from her. */

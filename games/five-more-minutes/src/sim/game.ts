@@ -5,7 +5,7 @@ import { dist, Maze, norm, type Vec } from './maze';
 import { clearToPlayer, momBusy, updateMom } from './mom';
 import { dropPoop, updatePigs } from './pigs';
 import { updatePlayer } from './player';
-import { createSchool, updateSchool } from './school';
+import { createSchool, updateHall, updateSchool } from './school';
 import type { Input, PigSim, World } from './types';
 
 function pig(id: PigSim['id'], pos: Vec, dir: Vec): PigSim {
@@ -69,7 +69,7 @@ export function step(w: World, real: number, input: Input) {
       else { w.events.push({ type: 'nearEnd', escaped: false }); lose(w); return; }
     }
   }
-  updatePlayer(w, dt, input.move); updatePigs(w, dt); updateItems(w, dt); updateSchool(w, dt);
+  const acting = !!w.school?.hall.show; updatePlayer(w, dt, acting ? { x: 0, z: 0 } : input.move); updatePigs(w, dt); updateItems(w, dt); updateSchool(w, dt); if (w.school) updateHall(w, dt, Math.hypot(input.move.x, input.move.z) > 0.3);
   if (w.school && w.missionDone) { w.finish = CONFIG.school.finish; w.near.active = false; return; }
   if (!w.near.active) updateMom(w, dt); else w.mom.speed = 1.2;
   const d = dist(w.mom.pos, w.player.pos);

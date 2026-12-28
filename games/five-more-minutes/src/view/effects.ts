@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { stageLift } from '../sim/school';
 import type { Item, Poop, World } from '../sim/types';
 import type { Vec } from '../sim/maze';
 import type { Assets } from './assets';
@@ -32,8 +33,8 @@ export class Mess {
   group = new THREE.Group(); private plops = new Map<number, THREE.Object3D>(); private yarns = new Map<number, { mesh: THREE.InstancedMesh; n: number }>(); private age = new Map<number, number>();
   private threadGeo = new THREE.CylinderGeometry(0.035, 0.035, 1, 6).rotateX(Math.PI / 2); private threadMat = new THREE.MeshLambertMaterial();
   constructor(private assets: Assets) {}
-  private plop(p: Poop) {
-    if (p.pig === 'capybara') { const m = this.assets.mesh('poop'); m.position.set(p.pos.x, 0, p.pos.z); return m; }
+  private plop(p: Poop, y: number) {
+    if (p.pig === 'capybara') { const m = this.assets.mesh('poop'); m.position.set(p.pos.x, y, p.pos.z); return m; }
     const part = this.assets.part('pellet'), m = new THREE.InstancedMesh(part.geometry, part.material, p.trail.length * 2); m.castShadow = true; m.frustumCulled = false;
     p.trail.forEach((t, i) => { for (const k of [0, 1]) m.setMatrixAt(i * 2 + k, M.compose(A.set(t.x + Math.sin(i * 7 + k * 2) * 0.16, 0, t.z + Math.cos(i * 5 + k * 3) * 0.16), Q.setFromAxisAngle(UP, i * 2 + k), S.setScalar(1.1))); });
     return m;
@@ -41,7 +42,7 @@ export class Mess {
   update(w: World, dt: number) {
     for (const [id, o] of this.plops) if (!w.poops.some(p => p.id === id)) { this.group.remove(o); if (o instanceof THREE.InstancedMesh) o.dispose(); this.plops.delete(id); }
     for (const p of w.poops) {
-      let o = this.plops.get(p.id); if (!o) { o = this.plop(p); this.plops.set(p.id, o); this.group.add(o); this.age.set(p.id, 0); }
+      let o = this.plops.get(p.id); if (!o) { o = this.plop(p, stageLift(w, p.pos)); this.plops.set(p.id, o); this.group.add(o); this.age.set(p.id, 0); }
       const a = this.age.get(p.id)! + dt; this.age.set(p.id, a);
       if (o instanceof THREE.InstancedMesh) { const n = p.trail.length * 2, gone = p.cleaned ? Math.min(n, Math.floor(p.cleaned * n) + 3) : 0; // Mom sweeps from the first pellet to the last
         o.count = Math.min(n, Math.ceil(a * 40)); if (gone) for (let i = 0; i < gone; i++) o.setMatrixAt(i, M.makeScale(0, 0, 0)); o.instanceMatrix.needsUpdate = true; }

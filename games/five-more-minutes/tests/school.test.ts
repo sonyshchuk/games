@@ -3,6 +3,7 @@ import { CONFIG } from '../src/config';
 import { LEVELS } from '../src/levels';
 import { carryOf, createWorld, step } from '../src/sim/game';
 import { dist } from '../src/sim/maze';
+import { dropPoop } from '../src/sim/pigs';
 import { afterWin, freshSave } from '../src/save';
 import type { GameEvent, World } from '../src/sim/types';
 
@@ -48,5 +49,21 @@ describe('school level', () => {
   it('when Mom catches her, everything packed stays packed', () => {
     const w = make(), i = w.items.find(x => x.kind === 'mission')!; w.mom.delay = 1e9; w.player.pos = { ...i.pos }; step(w, DT, still); w.time = 432; const again = createWorld(L, carryOf(w), 4);
     expect(again.found).toBe(1); expect(again.time).toBe(432); expect(again.items.filter(x => x.kind === 'mission' && !x.taken)).toHaveLength(9);
+  });
+  it('on stage Solomiia performs: Mom watches, nobody is caught, and the pigs are full again', () => {
+    const w = make(), h = w.school!.hall; w.mom.delay = 0; dropPoop(w, 'capybara'); run(w, 30, () => !w.poops.length); expect(w.pigs.capybara.loaded).toBe(false);
+    w.player.pos = { ...h.spot }; w.mom.pos = { x: h.spot.x, z: h.spot.z + 3 }; w.mom.state = 'chase'; const seen = run(w, 0.5); expect(seen.some(e => e.type === 'show-on')).toBe(true); expect(w.mom.state).toBe('watch');
+    const more = run(w, C.show + 0.2); expect(more.some(e => e.type === 'show-off')).toBe(true); expect(more.some(e => e.type === 'nearStart' || e.type === 'caught')).toBe(false); expect(w.pigs.capybara.loaded).toBe(true);
+    expect(h.cool).toBeGreaterThan(40); // the stage rests, so it is no place to stay
+  });
+  it('running off the stage ends the performance early', () => {
+    const w = make(), h = w.school!.hall; w.mom.delay = 1e9; w.player.pos = { ...h.spot }; run(w, 2); expect(h.show).toBeGreaterThan(0); step(w, DT, { move: { x: 0, z: 1 } }); expect(h.show).toBe(0);
+  });
+  it('Dad stops Mom when she comes past him, and not again right away', () => {
+    const w = make(), h = w.school!.hall; w.player.pos = { x: h.rect.x0 + 1, z: h.rect.z1 - 1 }; w.mom.delay = 0; w.mom.pos = { x: h.dad.x + 1.5, z: h.dad.z }; const seen = run(w, 0.2); expect(seen.some(e => e.type === 'dad')).toBe(true); expect(w.mom.state).toBe('distracted');
+    run(w, C.dadHold + 0.2, () => w.mom.state === 'chase'); expect(w.mom.state).toBe('chase'); expect(h.dadCool).toBeGreaterThan(15);
+  });
+  it('Mom tiptoes in the hall', () => {
+    const w = make(), h = w.school!.hall; w.school!.kids.forEach(k => { k.state = 'away'; }); h.dadCool = 99; w.mom.delay = 0; w.mom.pos = { x: h.rect.x0 + 1, z: h.rect.z1 - 2 }; w.player.pos = { x: h.rect.x1 - 1, z: h.rect.z1 - 2 }; let top = 0; for (let t = 0; t < 3; t += DT) { step(w, DT, still); w.events.length = 0; top = Math.max(top, w.mom.speed); } expect(top).toBeLessThan(CONFIG.mom.speed[5] * C.tiptoe + 0.05); expect(top).toBeGreaterThan(1);
   });
 });

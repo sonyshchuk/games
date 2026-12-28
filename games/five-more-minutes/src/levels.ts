@@ -4,6 +4,7 @@
  *  # = %   three wall styles     k  kid-only shortcut     (space) open
  * Cells:  . empty   S Solomiia   M Mom comes from here   X big solid feature
  *  h  classroom: a room with only kid-sized doors (k), so Mom cannot get in
+ *  A  chairs with parents (solid)
  *  o mission item   c snack   i ice cream   s scooter/skateboard   p puddle   g gum   d distraction
  */
 export type MissionKind = 'toy' | 'duck' | 'sock' | 'cookie' | 'yarn' | 'school';
@@ -11,7 +12,7 @@ export type OutfitId = 'pirate' | 'sunglasses' | 'cape' | 'chef' | 'scarf' | 'gr
 export interface LevelDef {
   id: number; name: string; time: number; line: string; outdoor: boolean;
   mission: MissionKind; outfit: OutfitId; map: string[];
-  /** Kids in the corridors, a school bell, and things that friends have borrowed (level 6). */ school?: { borrowed: number };
+  /** Kids in the corridors, a school bell, and things that friends have borrowed (level 6). */ school?: { borrowed: number; /** cells of the hall with the school play: left, top, right, bottom */ hall: [number, number, number, number] };
   palette: { sky: number; fog: number; ground: number; groundAlt: number; sun: number; ambient: number; tint: string };
 }
 export const LEVELS: LevelDef[] = [
@@ -126,7 +127,7 @@ export const LEVELS: LevelDef[] = [
       '#d . o . . . . . . g . . s#',
       '+#+#+#+#+#+#+#+#+#+#+#+#+#+',
     ] },
-  { id: 6, name: 'School', time: 600, line: 'School is over! Home time!', outdoor: false, mission: 'school', outfit: 'grad', school: { borrowed: 2 },
+  { id: 6, name: 'School', time: 600, line: 'School is over! Home time!', outdoor: false, mission: 'school', outfit: 'grad', school: { borrowed: 2, hall: [5, 6, 9, 8] },
     palette: { sky: 0xbfe3ff, fog: 0xe4f3ff, ground: 0xf6ead0, groundAlt: 0xffd98a, sun: 0xfff4de, ambient: 0xeaf5ff, tint: '#3f7fd0' },
     map: [
       '+#+#+#+#+#+#+#+#+#+#+#+#+#+#+#+',
@@ -140,14 +141,14 @@ export const LEVELS: LevelDef[] = [
       '+%+ +=+=+ +%+ + + +%+ +=+=+ +%+',
       '#. M . . . S . . . . . . c . .#',
       '+ +%+%+ +%+ +%+k+%+ +%+ +%+%+ +',
-      '#. . . .#. . o . . . g#. . . .#',
-      '+#+ +#+ + +#+ + + +#+ + +#+ +#+',
-      '#. c . . p . . X . . . . . c .#',
+      '#. . . .#. . . . . . g#. . . .#',
+      '+#+ +#+ + +=+=+=+=+=+ + +#+ +#+',
+      '#. c . . pk. . . o .=. . . c .#',
       '+ + +=+=+ + + + + + + +=+=+ + +',
-      '#.%.=h ok. .%. . c%. .kh X=. .#',
-      '+ + + + + + +%+ +%+ + + + + + +',
-      '#. .=. X=.%. .%. . .%.=h .=.%.#',
-      '+ + +k+=+ + + + + + + +=+k+ + +',
+      '#.%.=h ok. . A . A . .kh X=. .#',
+      '+ + + + + + + + + + + + + + + +',
+      '#. .=. X=.=. . . . c=.=h .=.%.#',
+      '+ + +k+=+ +=+=+ +=+=+ +=+k+ + +',
       '#. s . . c g . i . d . . . . o#',
       '+ +#+#+ +#+ +#+k+#+ +#+ +#+#+ +',
       '#o . . . . . . c . . c . . . .#',

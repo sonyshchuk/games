@@ -5,6 +5,8 @@ export interface Rect { x0: number; z0: number; x1: number; z1: number }
 export const dist = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
 export const norm = (v: Vec): Vec => { const l = Math.hypot(v.x, v.z) || 1; return { x: v.x / l, z: v.z / l }; };
 
+export const inRect = (p: Vec, r: Rect) => p.x > r.x0 && p.x < r.x1 && p.z > r.z0 && p.z < r.z1;
+
 const WALLS = '#=%';
 /** Grid of tiles: odd/odd = 4 m cells, even lines = thin walls or doorways between them. */
 export class Maze {
@@ -44,7 +46,7 @@ export class Maze {
       const x = c + a, y = r + b;
       return x >= 0 && y >= 0 && x < this.cols && y < this.rows && (WALLS + 'k').includes(this.char(x, y));
     });
-    return WALLS.includes(this.char(c, r)) || this.char(c, r) === 'X';
+    return WALLS.includes(this.char(c, r)) || 'XA'.includes(this.char(c, r));
   }
   inClass(p: Vec) { const t = this.tile(p), k = this.key(t.c, t.r); return this.rooms.some(r => r.has(k)); }
   open(c: number, r: number, kid: boolean) { return !this.solid(c, r) && (kid || !this.isKid(c, r)); }

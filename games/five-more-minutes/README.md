@@ -50,6 +50,10 @@ node scripts/run-ts.mjs games/five-more-minutes/scripts/balance.ts
 - **High five:** running past a friend sends them to Mom to show her a drawing (4 seconds). Kids who are simply in Mom's way hold her up for a moment.
 - **The bell** switches between lessons (few kids) and breaks (corridors full of running kids).
 - If Mom catches her, everything packed stays packed and the clock carries on.
+- **The hall** in the middle has a school play: costumed friends on the stage, parents on chairs, and Dad next to them, filming.
+  - Stepping into the spotlight lets Solomiia join in for 8 seconds, seen through Dad's phone. Everybody watches, also Mom, and thrown carrots fill the pigs up again. Moving ends it early; after that the stage rests for 50 seconds.
+  - When Mom comes close to Dad, he stops her for 5 seconds ("Shh! I am filming!"), at most every 25 seconds.
+  - Mom tiptoes in the hall, at 60% of her speed.
 
 ## Choices made where the brief left room
 
@@ -74,6 +78,7 @@ Paths are inside `games/five-more-minutes/`; the compressed models are in `publi
 - `src/sim/`: the rules, with no graphics; this is what the tests run
 - `src/view/`: scene, characters, effects, endings
 - `src/ui/`, `src/input.ts`, `src/audio.ts`, `src/save.ts`, `src/camera.ts`: as named; all sound is generated in code
+- Dad (`blender/dad.py`) follows a written description, in the same cartoon style as Mom and Solomiia. In Blender his clothes, beard and shoes are separate objects; `export_dad.py` joins them for the game
 - `blender/`: the Python scripts that build every model, and `game-assets.blend`. After exporting from Blender, run `npm run models -- five-more-minutes` in the main folder
 - `tests/`, `scripts/`: tests, bots, maze check
 - `src/dev.ts`: `window.dev` helpers for the browser console, development only

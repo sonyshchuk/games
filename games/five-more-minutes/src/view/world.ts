@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import type { LevelDef } from '../levels';
+import { stageLift } from '../sim/school';
 import type { Item, World } from '../sim/types';
 import type { Maze, Vec } from '../sim/maze';
 import type { Assets } from './assets';
@@ -44,12 +45,14 @@ export class WorldView {
       const p = maze.pos(q, r), ch = maze.char(q, r), rot = r % 2 === 0 ? 0 : Math.PI / 2;
       if (ch === 'k') { add('gap', p, rot); this.kid.push(p); }
       else if (ch === 'X') add('feature', p, ((q * 7 + r * 3) % 4) * Math.PI / 2);
+      else if (ch === 'A') add('audience', p);
       else if (STYLE[ch]) add('wall_' + STYLE[ch], p, rot + ((q * 5 + r * 3) % 2) * Math.PI);
       else if (ch === '+') {
         const near = [[1, 0], [-1, 0], [0, 1], [0, -1]].map(([a, b]) => maze.char(q + a, r + b)), edge = q === 0 || r === 0 || q === maze.cols - 1 || r === maze.rows - 1;
         const count = (k: string) => near.filter(x => x === k).length; add('post_' + (edge || count('#') >= Math.max(1, count('='), count('%')) || count('k') > 2 ? 'a' : count('=') >= count('%') ? (count('=') ? 'b' : 'a') : 'c'), p, ((q + r) % 4) * Math.PI / 2);
       }
     }
+    if (level.school) { const [c0, r0, c1] = level.school.hall; add('stage', maze.pos(c0 + c1 + 1, r0 * 2 + 1)); }
     for (const [n, i] of this.inst) i.build(assets, `${level.id}:${n}`, this.group);
     scene.add(this.group);
   }
@@ -64,8 +67,8 @@ export class WorldView {
       let o = this.items.get(it.id);
       if (!o) { o = this.assets.mesh(this.itemModel(it)); this.items.set(it.id, o); this.group.add(o); if (it.mission === 'cookie') { const b = this.assets.mesh('broccoli'); b.position.set(it.pos.x, 0, it.pos.z + 0.8); this.group.add(b); this.broccoli.push(b); } }
       const gone = it.taken && it.kind !== 'distraction'; o.visible = !gone && !it.onPig && it.onKid === undefined; if (gone) continue;
-      o.position.set(it.pos.x, 0, it.pos.z);
-      if (it.kind === 'mission' && it.mission !== 'duck' && it.mission !== 'yarn' || it.kind === 'snack' || it.kind === 'ice' || it.kind === 'wheels') { o.position.y = 0.32 + Math.sin(t * 3 + it.id) * 0.1; o.rotation.y = t * 1.6 + it.id; }
+      const lift = stageLift(w, it.pos); o.position.set(it.pos.x, lift, it.pos.z);
+      if (it.kind === 'mission' && it.mission !== 'duck' && it.mission !== 'yarn' || it.kind === 'snack' || it.kind === 'ice' || it.kind === 'wheels') { o.position.y = lift + 0.32 + Math.sin(t * 3 + it.id) * 0.1; o.rotation.y = t * 1.6 + it.id; }
       else if (it.dir) { o.rotation.y = Math.atan2(it.dir.x, it.dir.z); if (it.mission === 'duck') o.rotation.z = it.moving ? Math.sin(t * 14) * 0.16 : 0; if (it.mission === 'yarn' && it.moving) { o.position.y = 0; o.rotation.x = t * 12; } }
       if (it.kind === 'distraction' && (it.ringing || w.mom.distraction === it)) { o.rotation.z = Math.sin(t * 40) * 0.08; o.position.y = Math.abs(Math.sin(t * 12)) * 0.12; } else if (it.kind === 'distraction') { o.rotation.z = 0; }
     }

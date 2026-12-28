@@ -16,6 +16,7 @@ import { Mess, Particles } from './view/effects';
 import { fadeUniforms } from './view/fade';
 import { Stage, type Scene } from './view/stage';
 import { makeIcons } from './view/thumbs';
+import { HallView } from './view/hall';
 import { KidsView } from './view/kids';
 import { WorldView } from './view/world';
 
@@ -26,13 +27,14 @@ const LINES = {
   clean: ['I JUST mopped this maze!', 'Where are my gloves?', 'How can so much come out?', 'Pigs! We talked about this!', 'Do not step in it!', 'It is... still warm.', 'Five-second break. Then I run.'],
   after: ['All clean. NOW...', 'Sparkling! Where is she?', 'Done. Solomiia!'], phone: ['Hello? Yes! No! Really?'], chat: ['Oh, hi! How are you?'], near: ['Got you!', 'Come here, you!'], alert: ['I HEARD that duck!'],
   show: ['Wow! Is that... me?', 'Oh! How lovely!', 'So many colours!', 'You lost a tooth? Great!'], bump: ['Oops! Excuse me!', 'Careful, kids!', 'No running! ...Oh, wait.'], hide: ['Hmm? Where did she go?', 'Solomiia? Hello-o?', 'Not in the lockers...'], spotted: ['There you are!', 'Aha! Home time!'],
+  dad: ['Oh! Has it started?', 'Ooh, front row!', 'Is that our girl? ...Sorry!'], tiptoe: ['Shh... tiptoe...', 'Sorry! Excuse me! Sorry!'],
 };
 /** What the schoolmates say. */
 const KIDS = { five: ['High five!', 'I got this!', 'Go, go, go!', 'Leave her to me!'], show: ['Look at my drawing!', 'I drew a cat!', 'Guess what!', 'I lost a tooth!'], back: ['Here, thanks!', 'I kept it safe!'] };
 export class App {
   renderer: THREE.WebGLRenderer; scene = new THREE.Scene(); chase = new ChaseCamera(); timer = new THREE.Timer(); assets = new Assets(); audio = new Audio();
   save = loadSave(); mode: Mode = 'loading'; world: World | null = null; view: WorldView | null = null; ui: UI; input: InputManager; steer = new Steering(); cast!: Cast; fx = new Particles(); mess: Mess | null = null; stage: Stage | null = null;
-  kids: KidsView | null = null; private told = false; t = 0; stats = { fps: 60 }; momCam = new MomCamera(); private mirror = false; private lineAt: Record<string, number> = {}; private hug = 0; private hints = { run: 0, snack: 0, poop: 0, gap: 0 }; private skippable = false;
+  kids: KidsView | null = null; hall: HallView | null = null; private told = false; t = 0; stats = { fps: 60 }; momCam = new MomCamera(); private mirror = false; private lineAt: Record<string, number> = {}; private hug = 0; private hints = { run: 0, snack: 0, poop: 0, gap: 0 }; private skippable = false;
   constructor(canvas: HTMLCanvasElement) {
     this.renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
     this.renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); this.renderer.shadowMap.enabled = true; this.renderer.shadowMap.type = THREE.PCFShadowMap; this.renderer.toneMapping = THREE.NeutralToneMapping;
@@ -56,7 +58,8 @@ export class App {
     const l = LEVELS[n - 1], maze = this.world?.level.id === n ? this.world.maze : new Maze(l.map); this.view = new WorldView(l, maze, this.assets, this.scene); this.mess = new Mess(this.assets); this.scene.add(this.mess.group);
     this.stage = new Stage(this.assets, this.cast, l, maze, this.fx, this.audio, (s, secs, at) => this.ui.say(s, secs, () => at)); this.scene.add(this.stage.group);
   }
-  private dropKids() { if (this.kids) this.scene.remove(this.kids.group); this.kids = null; }
+  private dropKids() { if (this.kids) this.scene.remove(this.kids.group); this.kids = null; if (this.hall) { this.scene.remove(this.hall.group); this.hall.film.dad.root.visible = false; this.hall = null; } }
+  private dadSay(...a: string[]) { const d = this.world!.school!.hall.dad; this.ui.say(a[Math.floor(Math.random() * a.length)], 2.4, () => new THREE.Vector3(d.x, 2.0, d.z), 'dad'); }
   private kidSay(kind: keyof typeof KIDS, k: { pos: { x: number; z: number } }, secs = 2) { const a = KIDS[kind]; this.ui.say(a[Math.floor(Math.random() * a.length)], secs, () => new THREE.Vector3(k.pos.x, 1.35, k.pos.z), 'kid'); }
   private show(kind: Scene) { this.dropKids(); this.mirror = false; this.ui.mirror(false); this.ui.hint(''); this.audio.hold(false); this.stage!.start(kind); fadeUniforms.uFade.value = 0; this.view!.hideItems(); this.mess!.group.visible = false; }
   menu(which: 'title' | 'levels' | 'wardrobe') {
@@ -70,7 +73,7 @@ export class App {
     // Caught in the long school level: whatever is packed stays packed.
     const before = this.world; this.dropKids(); this.world = createWorld(LEVELS[n - 1], before?.status === 'caught' && before.level.id === n ? carryOf(before) : null); this.build(n); this.told = false; const w = this.world; this.cast.reset(); this.cast.dress(this.save.worn); this.cast.snap(w); fadeUniforms.uFade.value = 1;
     const yaw = Math.atan2(w.player.dir.x, w.player.dir.z); this.steer.reset(yaw); this.chase.snap(w.player.pos, yaw); this.input.clear(); this.hug = 0; this.mirror = false; this.lineAt = {};
-    this.hints = { run: 0, snack: 0, poop: 0, gap: 0 }; this.ui.close(); this.ui.resetHud(this.input.touch); this.ui.hudOn(true); this.mode = 'play'; this.audio.startMusic(n); this.audio.hold(false); this.say(w.level.line, 3); if (w.school) { this.kids = new KidsView(this.assets, w); this.scene.add(this.kids.group); }
+    this.hints = { run: 0, snack: 0, poop: 0, gap: 0 }; this.ui.close(); this.ui.resetHud(this.input.touch); this.ui.hudOn(true); this.mode = 'play'; this.audio.startMusic(n); this.audio.hold(false); this.say(w.level.line, 3); if (w.school) { this.kids = new KidsView(this.assets, w); this.scene.add(this.kids.group); this.hall = new HallView(this.assets, this.cast.dad); this.scene.add(this.hall.group); }
   }
   say(text: string, secs = 2.2) { this.ui.say(text, secs, () => { const m = this.cast.a.mom.root.position; return new THREE.Vector3(m.x, 2, m.z); }); }
   private line(kind: keyof typeof LINES, secs = 2.4) { const a = LINES[kind], i = this.lineAt[kind] ?? Math.floor(Math.random() * a.length); this.lineAt[kind] = i + 1; this.say(a[i % a.length], secs); }
@@ -97,6 +100,9 @@ export class App {
       case 'five': A.five(); this.cast.giggle(1); this.fx.burst({ x: (p.x + e.kid.pos.x) / 2, z: (p.z + e.kid.pos.z) / 2 }, 0.9, 16, [0xffcf3f, 0xffffff, 0xff6fb5], { speed: 1.8, size: 0.06 }); this.kidSay('five', e.kid, 1.6); break;
       case 'show': A.chat(); this.kidSay('show', e.kid, 3); this.line('show', 3.4); break; case 'bump': this.line('bump', 1.6); break;
       case 'hide': this.line('hide', 2.6); if (!this.told) { this.told = true; this.ui.banner('Safe! The clock waits.'); } break; case 'spotted': this.line('spotted', 1.8); break;
+      case 'show-on': A.applause(false); A.shutter(); this.ui.banner('Showtime!'); break;
+      case 'show-off': A.applause(); this.hall!.film.applaud(); this.dadSay('Bravo!', 'That is my girl!', 'Best show ever!'); for (let q = -2; q <= 2; q++) this.fx.burst({ x: p.x + q * 1.3, z: p.z + 0.5 }, 1.6, 12, [0xff8a1f, 0xff8a1f, 0x7ccf5a, 0xffcf3f], { speed: 2.4, size: 0.09, fall: 5, life: 1.3 }); break;
+      case 'dad': A.chat(); this.dadSay('Shh! I am filming!', 'Honey, look! Our girl!', 'Wait, this is the best part!'); this.line('dad', 3); break; case 'tiptoe': this.line('tiptoe', 2); break;
       case 'alert': A.duck(); this.line('alert', 2); break; case 'yarn': A.boost(); break;
       case 'pick': {
         const k = e.item.kind; if (k === 'snack') A.crunch(); else if (k === 'ice' || k === 'wheels') A.boost(); else if (e.item.mission === 'duck') A.duck(); else A.pick();
@@ -136,8 +142,11 @@ export class App {
     }
     const i = this.input.read(), move = this.steer.update(i.x, i.y, dt, feeler(w)); step(w, dt, { move, poop: i.poop }); for (const e of w.events.splice(0)) this.event(e); if (this.mode !== 'play') return;
     const g = dt * timeScale(w); this.chase.update(w.player.pos, this.steer.ref, dt, w.near.active); this.cast.update(w, g, dt, this.chase.viewYaw, this.fx, this.audio); this.mess!.update(w, g); this.fx.update(g); this.kids?.update(w, g, this.t, cam.position, this.chase.viewYaw);
+    const h = w.school?.hall; this.hall?.update(w, g, this.t, cam.position, this.chase.viewYaw); fadeUniforms.uFade.value = h?.show ? 0 : 1; if (h?.show) { // the picture on Dad's phone: nothing dissolves here
+      cam.position.set(h.dad.x + 0.25 + Math.sin(this.t * 1.1) * 0.04, 1.62 + Math.sin(this.t * 1.7) * 0.03, h.dad.z - 0.75); cam.lookAt(h.spot.x, 1.12, h.spot.z - 0.2); this.chase.viewYaw = Math.PI;
+    }
     v.update(w.player.pos, cam, this.chase.viewYaw); v.updateItems(w, this.t); cam.updateMatrixWorld(); fadeUniforms.uHero.value.set(w.player.pos.x, 0.75, w.player.pos.z).applyMatrix4(cam.matrixWorldInverse); this.teach(w, dt);
-    const busy = w.mom.state !== 'chase' || w.mom.breath > 0, gap = dist(w.mom.pos, w.player.pos), seen = this.ui.onScreen(new THREE.Vector3(w.mom.pos.x, 1.1, w.mom.pos.z), cam), mm = this.cast.a.mom.root; this.mirror = !w.near.active && !w.finish && w.mom.delay <= 0 && (busy || (gap < (this.mirror ? 10 : 8) && !seen));
+    const busy = w.mom.state !== 'chase' || w.mom.breath > 0, gap = dist(w.mom.pos, w.player.pos), seen = this.ui.onScreen(new THREE.Vector3(w.mom.pos.x, 1.1, w.mom.pos.z), cam), mm = this.cast.a.mom.root; this.mirror = !w.near.active && !w.finish && !h?.show && w.mom.delay <= 0 && (busy || (gap < (this.mirror ? 10 : 8) && !seen));
     this.momCam.update(mm.position, mm.rotation.y, w.mom.state === 'cleaning', dt, this.mirror); this.ui.mirror(this.mirror); this.ui.updateHud(w, cam); this.ui.updateBubbles(cam);
   }
 }

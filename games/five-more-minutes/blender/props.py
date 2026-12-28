@@ -241,4 +241,18 @@ def _(m):
     ch([(-.52,1.52),(-.28,1.52)]); ch([(-.40,1.40),(-.40,1.64)]) # +
     o=-.06; ch([(o+.24,1.80),(o,1.80),(o,1.55),(o+.15,1.58),(o+.24,1.47),(o+.20,1.32),(o+.02,1.28)]) # 5
     ch([(.36,1.58),(.60,1.58)]); ch([(.36,1.46),(.60,1.46)]); ch([(.76,1.70),(.84,1.80),(.84,1.28)],'ffd23f'); ch([(1.02+cos(tau*k/12)*.10,1.54+sin(tau*k/12)*.26) for k in range(13)],'ffd23f'); ch([(-.9,1.0),(-.6,.94),(-.3,1.0),(0,.94),(.3,1.0),(.6,.94),(.9,1.0)],'ff9ec4')
+# ---- the school play
+@mk('dadPhone')
+def _(m): m.boxc((0,0,0),(.180,.016,.092),'2a2d36',.007); m.boxc((0,.009,0),(.158,.003,.074),'a9ddf7',.001); m.ballc((-.062,-.010,.024),(.014,.006,.014),'11131a',8,5); m.ballc((-.028,-.010,.024),(.010,.005,.010),'11131a',7,4); m.ballc((.066,-.010,.026),(.008,.005,.008),'ff2f2f',7,4) # lens towards -y
+@mk('spot')
+def _(m): # the place in the light where Solomiia joins the play
+    m.cylc((0,0,0),.95,.012,'fff3b0',28,b=.004); m.col=C('ffc62b'); f=[m.vert((sin(tau*k/10)*(.72 if k%2==0 else .32),cos(tau*k/10)*(.72 if k%2==0 else .32),.020)) for k in range(10)]; c=m.vert((0,0,.022)); [m.face([f[(k+1)%10],f[k],c]) for k in range(10)]
+@mk('cosSun')
+def _(m): [m.ballc((cos(a)*.215,.02,sin(a)*.215),(.05,.022,.05),'ffcf4a',7,4) for a in(k*tau/14 for k in range(14))]; [m.tubec([(cos(a)*.23,.02,sin(a)*.23),(cos(a)*.34,.02,sin(a)*.34)],[.030,.006],'ffb52b',5) for a in(k*tau/14+.22 for k in range(14))]
+@mk('cosFlower')
+def _(m): [m.ballc((cos(a)*.24,.03,sin(a)*.24),(.095,.022,.095),'ff8fc0',9,5) for a in(k*tau/8 for k in range(8))]; [m.ballc((cos(a)*.21,.045,sin(a)*.21),(.08,.018,.08),'ffd3ea',7,4) for a in(k*tau/8+.39 for k in range(8))]
+@mk('cosMushroom')
+def _(m): m.ballc((0,.01,.12),(.33,.32,.19),'e8463c',18,9,None,lambda d:1. if d.z>-.1 else .55); [m.ballc((cos(a)*q,.01+sin(a)*q,.12+z),(.055,.055,.022),'ffffff',8,4) for a,q,z in((0.5,.17,.162),(2.4,.19,.153),(4.4,.20,.148),(3.4,.02,.188),(5.7,.26,.110),(1.5,.27,.10))]
+@mk('cosBunny')
+def _(m): m.tubec([(cos(pi*k/10)*.196,0,sin(pi*k/10)*.205) for k in range(11)],.018,'ffffff',6,1); [ (m.ballc((s*.085,.0,.36),(.052,.028,.17),'ffffff',9,7,RY(s*9)),m.ballc((s*.085,-.018,.36),(.028,.016,.12),'ff9ec4',7,6,RY(s*9))) for s in(-1,1)]
 export_kit(COL,ROOT+'/blender/export/props.glb')

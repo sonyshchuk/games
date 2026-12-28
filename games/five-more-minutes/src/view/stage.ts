@@ -6,11 +6,13 @@ import type { Actor, Reach } from './actor';
 import type { Assets } from './assets';
 import type { Cast } from './cast';
 import type { Particles } from './effects';
+import { costume, Filming } from './hall';
 import { KidActor } from './kids';
 
 export type Scene = 'menu' | 'wardrobe' | 'caught' | 'win' | 'finale';
 export const SCENE_TIME: Record<Scene, number> = { menu: Infinity, wardrobe: Infinity, caught: 5, win: 2.6, finale: 7 };
 const ease = (a: number, b: number, t: number) => { const k = Math.max(0, Math.min(1, (t - a) / (b - a))); return k * k * (3 - 2 * k); };
+const dtOf = (t: number, last: number) => Math.min(0.1, Math.max(0, t - last));
 const lerp = (a: number, b: number, k: number) => a + (b - a) * k;
 
 /** A small theatre on the grass outside the maze: menu background, level endings and the finale. The camera looks towards +z, so screen right is -x. */
@@ -22,9 +24,9 @@ export class Stage {
   private prop(key: string, model: string, x = 0, z = 0, y = 0, yaw = 0, s = 1) { let m = this.extra.get(key); if (!m) { m = this.assets.mesh(model); m.receiveShadow = true; this.extra.set(key, m); this.group.add(m); } m.position.set(this.o.x + x, y, this.o.z + z); m.rotation.set(0, yaw, 0); m.scale.setScalar(s); return m; }
   private act(at: number) { return this.last < at && this.t >= at; }
   private shot(cx: number, cy: number, cz: number, lx: number, ly: number, lz: number) { this.cam.set(this.o.x + cx, cy, this.o.z + cz); this.look.set(this.o.x + lx, ly, this.o.z + lz); }
-  private pals: KidActor[] = []; /** a schoolmate on the stage */
+  private film: Filming | null = null; private pals: KidActor[] = []; /** a schoolmate on the stage */
   private pal(i: number, x: number, z: number, yaw: number, y = 0) { const a = this.pals[i] ??= new KidActor(this.assets, i % 4); if (!a.root.parent) { this.group.add(a.root); a.shadow(true); } a.root.position.set(this.o.x + x, y, this.o.z + z); a.root.rotation.y = yaw; return a; }
-  clear() { for (const a of this.pals) if (a) this.group.remove(a.root); this.pals = []; for (const m of this.extra.values()) this.group.remove(m); this.extra.clear(); this.bits = []; for (const a of this.cast.all) a.strip(); }
+  clear() { for (const a of this.pals) if (a) this.group.remove(a.root); this.pals = []; if (this.film) { this.group.remove(this.film.phone, this.cast.dad.root); this.cast.dad.root.visible = false; this.film = null; } for (const m of this.extra.values()) this.group.remove(m); this.extra.clear(); this.bits = []; for (const a of this.cast.all) a.strip(); }
   start(kind: Scene) { this.clear(); this.kind = kind; this.t = 0; this.last = -1; this.cast.all.forEach(a => { a.setRound(0.35); }); }
   get length() { return SCENE_TIME[this.kind]; }
   update(dt: number, cam: THREE.PerspectiveCamera) {
@@ -108,12 +110,15 @@ export class Stage {
   }
   /** After the last level: everybody on the floor, laughing. Even Mom. */
   private finale() {
-    const { solomiia: s, mom, capybara: c, johnson: j } = this.cast.a, t = this.t, flop = ease(0.7, 1.3, t), bounce = Math.abs(Math.sin(t * 9)) * 0.03 * flop; this.backdrop();
+    const { solomiia: s, mom, capybara: c, johnson: j } = this.cast.a, t = this.t, flop = ease(0.7, 1.3, t), bounce = Math.abs(Math.sin(t * 9)) * 0.03 * flop; 
     const lie = (a: Actor, x: number, z: number, yaw: number, r: number, h: number) => { a.root.visible = true; a.root.position.set(this.o.x + x, h * flop + bounce, this.o.z + z); a.root.rotation.set(-1.35 * flop, yaw, r, 'YXZ'); };
     lie(s, 0.45, 0.75, Math.PI, 0.12, 0.14); lie(mom, -0.55, 1.15, Math.PI, -0.1, 0.16); s.play(flop < 0.5 ? 'Celebrate' : 'Idle', { speed: 1.6 }); s.setFace(t % 1.6 > 0.9 ? 'giggle' : 'triumph'); s.ears = 'up'; mom.play('Laugh'); mom.setFace(t < 0.6 ? 'tired' : 'laugh');
     this.put(c, 1.4, 0.1, Math.PI - 0.3, bounce * 2); this.put(j, -1.6, 0.15, Math.PI + 0.35, bounce * 2); for (const p of [c, j]) { p.play('Proud'); p.setFace('proud'); }
-    [[-2.9, 1.9], [2.6, 1.7], [-1.9, 2.9], [1.7, 2.8]].forEach(([x, z], i) => this.pal(i, x, z, Math.PI + x * 0.12).play('Jump', 0.9 + i * 0.07));
+    // The curtain call: the friends in their costumes on the stage, and Dad films it all.
+    this.prop('scene', '6:stage', 0, 4.6, 0, Math.PI, 0.72);
+    [-2.7, -0.95, 0.95, 2.7].forEach((x, i) => { const k = this.pal(i, x, 3.9, Math.PI + x * 0.08, 0.22); costume(k, i); k.play('Jump', 0.9 + i * 0.07); });
+    if (!this.film) { this.group.add(this.cast.dad.root); this.film = new Filming(this.cast.dad, this.assets, this.group); } if (this.act(4.4)) this.film.applaud(); this.film.update(this.o.x - 2.2, this.o.z + 0.75, Math.PI / 2 - 0.35, dtOf(t, this.last), t, 'laugh'); if (this.act(5.2)) this.say('I got it all on video!', 2.6, new THREE.Vector3(this.o.x - 2.2, 2.0, this.o.z + 0.75));
     for (const at of [1.2, 2.2, 4.6, 5.6]) if (this.act(at)) this.audio.laugh(at % 2 > 1 ? 1.25 : 0.85); if (this.act(2.9)) this.say('OK... 5 more minutes.', 4, new THREE.Vector3(this.o.x - 0.9, 1.75, this.o.z + 1.2)); if (this.act(3.2)) this.fx.burst({ x: this.o.x, z: this.o.z + 2.2 }, 1.2, 50, [0xffcf3f, 0xff6fb5, 0x4fb3e8, 0x7ccf5a], { speed: 3, size: 0.06, fall: 4, life: 1.8 });
-    this.shot(lerp(0, 0.2, flop), lerp(1.6, 2.7, flop), lerp(-4.4, -2.9, flop), 0, lerp(0.8, 0.3, flop), lerp(0, 0.45, flop));
+    this.shot(lerp(0, 0.1, flop), lerp(1.6, 2.35, flop), lerp(-4.6, -4.1, flop), -0.15, lerp(0.8, 0.72, flop), lerp(0, 1.2, flop));
   }
 }

@@ -68,6 +68,8 @@ export class Audio {
   slip(gum: boolean) { if (gum) for (let i = 0; i < 3; i++) this.tone(240, 130, 0.13, 0.3, 'sawtooth', i * 0.16); else { this.air(0.35, 0.4, 900, 'bandpass', 300); this.tone(900, 260, 0.35, 0.2); } }
   duck() { this.tone(520, 880, 0.09, 0.32, 'square'); this.tone(880, 430, 0.14, 0.28, 'square', 0.1); }
   phone() { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 940, i % 2 ? 1180 : 940, 0.05, 0.15, 'square', r * 0.8 + i * 0.05); }
+  applause(big = true) { const n = big ? 70 : 24; for (let i = 0; i < n; i++) this.air(0.035, 0.10 + Math.random() * 0.12, 1200 + Math.random() * 1600, 'bandpass', undefined, Math.random() * (big ? 2.4 : 0.9)); }
+  shutter() { [84, 91].forEach((n, i) => this.tone(hz(n), hz(n), 0.09, 0.2, 'sine', i * 0.1)); }
   bell() { for (let i = 0; i < 14; i++) this.tone(i % 2 ? 1180 : 1480, i % 2 ? 1180 : 1480, 0.08, 0.16, 'square', i * 0.075); }
   five() { this.air(0.06, 0.4, 1900, 'highpass'); this.tone(620, 940, 0.12, 0.2, 'triangle', 0.05); }
   chat() { for (let i = 0; i < 9; i++) this.tone(300 + Math.random() * 240, 260 + Math.random() * 240, 0.09, 0.14, 'triangle', i * 0.12); }
