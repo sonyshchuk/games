@@ -1,0 +1,283 @@
+BUILD THE GAME: "ARE WE THERE YET?"
+
+Build this complete browser game in one go, in the repository /Users/Sergiy.Onyshchuk/apps/game, folder games/grandparents-road. It is the second game of the hub, next to "5 more minutes, pleeease!" (games/five-more-minutes). Model everything in Blender through the Blender MCP server, export it, build the game in three.js, then play and test it until it meets the "DONE MEANS" list at the end.
+
+Everything you need is decided below. If something small is missing, pick the simplest fun option and note it in games/grandparents-road/README.md. Stop to ask only if you are truly blocked (for example, Blender is not connected).
+
+======================================================================
+1. THE GAME IN SHORT
+======================================================================
+Dad drives, Mom panics, Solomiia saves the day. The family drives to visit two pairs of grandparents. The whole country is a QUILT sewn by Grandma: fabric fields, stitched roads, pom-pom trees.
+
+- Player: one child, age 6 or older. Many cannot read yet, so pictures come first and text is short. English only.
+- Genre: gentle, funny driving adventure with short mini-games at the stops.
+- 2 levels = 2 roads. Each level = the drive there, the visit, and the drive back. That makes 4 drives of about 3 minutes, each with its own story and its own rule.
+- Tone: warm slapstick. Nobody is hurt, nothing crashes, nobody is shamed, nothing is scary. Mom's panic is comic (huge eyes, flapping hands), never real distress. Dad is calm and cheerful. Mom always looks kind and her hair stays tidy.
+
+======================================================================
+2. PEOPLE AND ANIMALS
+======================================================================
+Original cartoon characters. Do not use photos of real people as textures or as a modelling reference. Do not open anything in photos/.
+
+ALREADY MODELLED in the first game (same look, faces and clothes; reuse them, do not redesign):
+- DAD: medium-stocky, full dark beard with some grey, navy overshirt, dotted T-shirt, charcoal jeans. Drives.
+- MOM: long dark hair, fluffy cream sweater, gold star necklace, dark blue skirt, tall brown boots. Front passenger seat.
+- SOLOMIIA (spell it exactly like this): 6-7 years old, long brown hair, fox-ear headband with autumn flowers, rust corduroy dress with a white collar. Back seat, middle, in a child seat.
+- CAPYBARA (all brown guinea pig, calm; black ears and lower legs) and JOHNSON (mostly white guinea pig with patches, nervous). They ride along.
+
+NEW, in exactly the same style and proportions as Mom and Dad (big head, big kind eyes, chunky shapes):
+Road 1, Gorodok:
+- GRANDPA VOLODIA: about 1.80 m, big round belly, short black beard with moustache, almost no hair. Checked shirt, braces, house slippers.
+- GRANDMA VIRA: about 1.50 m, a bit of a belly, grey hair almost to the shoulders. Flowery apron over a teal dress.
+- They live in a private house with a garden. Their speciality: PANCAKES.
+Road 2, Novy Rozdil:
+- GRANDPA IHOR: about 1.70 m, skinny, grey hair, grey beard with moustache. White shirt, knitted mustard vest.
+- GRANDMA NADIIA: about 1.60 m, a bit of a belly, white hair almost to the shoulders. Raspberry cardigan, long skirt.
+- They live in an apartment in a block of flats. Their speciality: SAUSAGES.
+- LIZA: their cat. Grey tabby with a white chest, green eyes, round and proud.
+Animals: Vira's GOOSE (white, bossy), a duck with 4 ducklings, a cow, a hedgehog family, a small dog. Realistic animal proportions in a cute style, not balls with legs.
+
+======================================================================
+3. THE LOOK: A PATCHWORK WORLD
+======================================================================
+See games/grandparents-road/sketches/looks-and-cameras.png: "Look B" and "Camera 1" are the chosen ones. It is only a rough sketch; the game must look much better.
+
+- STORY FRAME: the title screen shows a quilt on a bed. The camera flies down into it and the tiny car drives off across the fabric.
+- LAND: squares of printed fabric (dots, stripes, checks, small flowers) with visible white stitches along the seams. Gentle hills like a rumpled blanket.
+- ROAD: soft grey felt with a sewn red ribbon along both edges and stitched white dashes in the middle. The road must always be the calmest, clearest thing on screen.
+- THINGS: pom-pom trees, felt-cone firs, cotton-wool clouds, button flowers, houses like stuffed toys with stitched windows. Obstacles are clear at a glance: potholes are dark holes with frayed, stitched edges.
+- PEOPLE, ANIMALS AND CAR: smooth and clean as in the first game, so they stand out from the fabric.
+- ROLLING PLANET: the world curves down in the distance, so things pop up over the horizon. Do it in the vertex shader. Keep it gentle: every hazard must be visible at least 5 seconds before the car reaches it (the sketch curves too much and hides them).
+- SOFT FOCUS: a light blur at the very top and bottom of the picture gives a miniature-toy feeling. Off on phones and never over the road ahead.
+- FOUR FABRICS, one per drive:
+  1. Summer picnic blanket: greens, sunny yellow, red checks.
+  2. Sunset: apricot, pink, plum, long warm shadows, windows start to glow.
+  3. Winter wool: white and pale blue knitted snow, red berries, warm lights.
+  4. Night: dark blue velvet, button stars, a big sewn moon, headlight glow, fireflies. Bright enough to see everything; cosy, not scary.
+
+THE CAR: a white hatchback with the shape of the 2014 Honda Civic five-door: short nose, one sweeping line from bonnet to roof, split rear window with a spoiler bar across it, wing-shaped red tail lights joined by the bar, five-spoke wheels. No Honda badge or name; the number plate says "GO 2 GRANDMA". Slightly toy-like: a little shorter and taller than the real one, with big windows. Roof rack with bags. Wheels turn and steer; the body leans in bends, bounces on bumps and squashes a little when it lands (in code, on a parent object, not with bone scale keys).
+
+======================================================================
+4. CAMERA
+======================================================================
+- DRIVING: behind and above the car, looking far down the road.
+- THE FAMILY MIRROR: a large rear-view mirror at the top centre of the screen (about 45% of the width, 24% of the height) shows a live view into the car: Mom, Dad, Solomiia between them, the pigs on the middle console, and guests such as the goose or Liza. This is where the comedy happens, so faces must be big and easy to read. It covers only sky, never the road.
+- STOPS: the camera lifts to a view from above at an angle ("Camera 2") while the car pulls in.
+- BIG BUMPS: at most twice per drive, a 1.5-second slow-motion side view ("Camera 3") of the car in the air with everybody's hair up. Never when there is something to steer around within the next 3 seconds after it.
+- No fast camera shake, no quick cuts, nothing that makes a child car-sick.
+
+======================================================================
+5. DRIVING
+======================================================================
+CONTROLS (the same everywhere in the game)
+- Computer: Left/Right or A/D to steer, Space = the big Solomiia button, Esc = pause.
+- Phone, landscape: left and right arrow buttons under the left thumb, the big Solomiia button under the right thumb. Multi-touch. Friendly "turn your phone" picture in portrait. Respect safe areas; prevent page scrolling and zooming.
+
+RULES
+- The car drives forward and follows the bends by itself.
+- It moves sideways ONLY while a steering button is pressed, and stops moving sideways at once when it is released. It never drifts or turns on its own.
+- It cannot leave the road: the ribbon edge is a soft, rumbling limit.
+- Road width is 3 car widths, so there is always a way around everything.
+- All other traffic drives in the same direction. No oncoming cars.
+- Pace for a 6-year-old: about 12 m/s on the road, nothing that needs a reaction faster than 1.5 seconds.
+
+WHAT IS ON THE ROAD
+- Potholes and bumps: the car bounces, slows to half speed for 1 second, and Mom's meter goes up.
+- Slow vehicles (tractor, hay cart, snowplough): the car brakes by itself and rolls along behind until the player steers around them. No collisions.
+- Animals crossing: the car always stops by itself at a safe distance. Animals can never be hit. The family waits up to 6 seconds, or Solomiia helps.
+- Road blocks (cow, fallen snowman, runaway wool ball): same rule, up to 8 seconds, or Solomiia's gadget.
+- Buttons (the sewing kind): the collectible, in lines and curves that also show the best way to drive. About 60 per drive.
+- Shortcuts: ribbon ramps for a harmless little hop, once or twice per drive.
+
+MOM'S "AAAH!" METER (drives 1-3)
+- A round face icon that fills from 0 to 100. Pothole +20, bump +12, squeezing past a vehicle +12, rumbling on the edge +6 per second. It sinks by 2 per second.
+- Mom's face, hands and speech bubble in the mirror follow the meter: calm, "Careful...", gripping the handle, "That tree looked at me!", full comic scream.
+- At 100: "STOP THE CAR!" The car stops, Mom steps out, breathes into a paper bag, does two star jumps and gets back in: 5 seconds. Then the meter is at 30.
+- Write at least 25 short, funny Mom lines, and use each only once per drive. Never make fun of a family member's name or looks.
+
+THE SOLOMIIA BUTTON does three jobs. Its picture shows the job for right now, so the player never has to choose:
+1. BACKPACK GADGET, when an animal or road block is within 35 m. Each is a small animation:
+   duck: bubble pipe, the ducklings follow the bubbles. Cow: a carrot on a fishing rod. Hedgehogs: a tiny red carpet, they roll across. Snowman: a hairdryer, he takes a bow and slides aside. Wool ball: a giant knitting needle. This clears the road in about 1.5 seconds.
+2. CALM MOM, when her meter is at 40 or more: Solomiia sings (-35), or hands Mom a guinea pig to cuddle (-60, each pig once between two stops). Pigs are used first when the meter is at 70 or more.
+3. LOOKOUT, otherwise: binoculars; for 6 seconds, big friendly markers float over the next hazards and buttons.
+Priority: Mom at 85 or more comes first, then gadget, then calm, then lookout. The button rests for 4 seconds after each use.
+
+TIME
+- A picture clock, not digits: each drive has its own (see section 6). The numbers may be shown small next to it.
+- The clock runs only while driving. It stands still at stops, in slow motion and in cut-scenes. Doing well at a stop adds up to 5 seconds.
+- Late means trying again, but only from the LAST STOP, not from the start. The time given back is at least 1.4 times what a calm driver needs for the rest of the way, plus 15% more for every further try. Buttons already collected stay.
+- Being late is funny, not sad: for example Volodia eats the last pancake, looks guilty and says "One more try?"
+- Tune it so that a first-time player usually arrives on the first or second try.
+
+======================================================================
+6. THE FOUR DRIVES
+======================================================================
+Each drive has: a phone call or short scene to start (at most 8 seconds, skippable), about 2 minutes of driving, 2 or 3 stops, and an arrival. Stops are required and the car pulls in by itself. The road between stops is hand-designed data (what, where), not random. Teach one new thing at a time.
+
+LEVEL 1: THE ROAD TO GORODOK
+
+Drive 1, there: "THE PANCAKES ARE GETTING COLD!"
+- Vira calls: the pancakes are ready. Clock: a stack of pancakes that steams less and less.
+- Teaches steering, then potholes, then Mom, then the ducks and the tractor.
+- Stop 1, FUEL STATION: the needle is on empty and the car coughs. Mini-game "Fill it up".
+- Stop 2, McDONALD'S drive-through: everybody is hungry. Mini-game "What did we order?"
+- Vira calls again: "We are out of flour!"
+- Stop 3, GROCERY SHOP: mini-game "Trolley race". At the end the flour bag bursts and the whole family is white; they stay a little floury until they arrive.
+- Arrival: the house with its garden. Volodia waves both arms at the gate, Vira brings pancakes.
+
+Visit 1 (about 12 seconds, skippable): pancakes in the garden. The stack is higher the more stars were won. Volodia flips one, it lands on his bald head, everybody laughs. Then Vira packs the car: jars, more jars, a giant pumpkin on the roof.
+
+Drive 2, back: "WHO SAID HONK?"
+- Special rule: THE ROOF TOWER. Jars and pumpkin wobble with fast steering and bumps. A picture of the tower leans with them. If it leans too far, a jar slides off into Solomiia's butterfly net with a "pling" and the tower gets one lower. Nothing breaks. Keeping all 5 jars earns the special star.
+- Running joke: something says HONK. Dad blames Mom, Mom blames the pigs. A beak shows in the mirror, then a neck, then the whole goose sits next to Solomiia wearing Dad's cap.
+- Clock: the sun going down. Get home before it is dark.
+- Stop 1, PICNIC PLACE: mini-game "Catch the goose".
+- Stop 2, FUEL STATION: mini-game "Tower builder", putting the roof load straight.
+- Arrival at home: Vira calls, "Has anybody seen my goose?" The goose is in the bath with a rubber duck.
+
+LEVEL 2: THE ROAD TO NOVY ROZDIL
+
+Drive 3, there: "SAVE THE CAKE!"
+- It is Ihor's birthday and Mom holds the cake on her lap. Winter road.
+- Special rule: THE CAKE. Bumps and hasty steering make it slide and lean. It gets more crooked, loses a cherry, gains a nose print from Johnson, but it always survives. The cake at the party looks exactly as it does at the end of the drive. Arriving with it still tidy earns the special star.
+- Snow is a little slippery, but only as a visual effect: steering still obeys the buttons exactly.
+- Clock: birthday candles burning down.
+- Stop 1, SNOWED-IN TUNNEL: mini-game "Snowball blaster".
+- Stop 2, BAKERY: mini-game "Fix the cake".
+- Arrival: a block of flats. Nadiia lets down a basket on a rope from the balcony for the cake; it rises past the neighbours' windows, each with a small joke.
+
+Visit 2 (about 12 seconds, skippable): the party in the flat. Ihor blows out the candles, Nadiia brings sizzling sausages, Liza walks off with a whole string of them behind her. At the end Liza climbs into Solomiia's backpack: she is coming along for a holiday, and Nadiia waves and gives her a tiny scarf.
+
+Drive 4, back: "SHHH, MOM'S ASLEEP"
+- The rule is turned around. Mom is finally calm and sleeps with Liza on her lap. The meter is now a SLEEP METER: bumps, edge rumble and noise fill it. At 100 she sits up, "ARE WE THERE YET?!", everybody hums a lullaby, 5 seconds, and she sleeps again. The Solomiia button now has: a lullaby (calm), a feather on a string to keep Liza on Mom's lap when something exciting runs past, and binoculars that light up the road.
+- Everybody whispers: small speech bubbles, soft music, quiet engine. Dad tries not to sneeze.
+- Clock: the moon travelling across the sky. Be in bed before it reaches the chimney.
+- Never waking her earns the special star.
+- Stop 1, RAILWAY CROSSING: mini-game "Lullaby train".
+- Stop 2, NIGHT FUEL STATION: mini-game "Tiptoe".
+- Arrival: Mom wakes up fresh as a daisy: "What a quiet trip! I should worry less." Everybody else has fallen asleep in the car. Then the final scene.
+
+FINAL SCENE, after drive 4 is won for the first time: all four grandparents, the family, both pigs, the goose and Liza sit together on the quilt for a picnic of pancakes and sausages. The camera flies up out of the quilt: Vira sews the last stitch and tucks sleeping Solomiia in. Then the credits: "Made for Solomiia".
+
+======================================================================
+7. MINI-GAMES AT THE STOPS
+======================================================================
+20-30 seconds each. The player is SOLOMIIA. Same controls as driving: left, right, one big button. A hand picture shows what to do. They cannot be lost: doing well gives buttons (up to 15) and up to 5 seconds for the clock; doing badly is funny and also moves on.
+
+1. FILL IT UP: hold the button to pump, let go when the needle is on the smiley. Three rounds. Too much: foam covers Dad, who gives a thumbs-up.
+2. WHAT DID WE ORDER?: four pictures appear in a bubble (burger, fries, salad for Mom, cucumber for the pigs, ice cream). Food slides along; catch only what was ordered with the tray. Wrong things: the pigs eat them.
+3. TROLLEY RACE: ride a trolley down the aisle, collect flour, eggs and milk, steer around wobbling can towers.
+4. CATCH THE GOOSE: herd the goose back into the car by standing on the correct side of it. The button makes Solomiia honk, and the goose answers.
+5. TOWER BUILDER: a swinging jar hangs above the roof; press the button to drop it. Five jars, then the pumpkin. The roof tower is full again afterwards.
+6. SNOWBALL BLASTER: aim left and right, throw with the button, and clear the snow blocks out of the tunnel. A hidden snowman throws one back, softly, at Dad.
+7. FIX THE CAKE: the cake turns slowly under a spoon that holds a cherry, some cream or a candle; press the button when an empty spot is below it. Eight drops. The cake is one step tidier afterwards.
+8. LULLABY TRAIN: wagons pass, some carry a note; press the button when a note is in the moonlight. Together they play a lullaby.
+9. TIPTOE: carry cocoa to Dad past squeaky toys, a sleeping dog and a talking doormat. The button stands still on tiptoe.
+
+======================================================================
+8. REWARDS, SCREENS, SOUND
+======================================================================
+STARS: three per drive (12 in total): 1 for arriving on time; 1 for collecting at least 70% of the buttons; 1 for the special task (drive 1: Mom never says "STOP THE CAR!"; drive 2: all 5 jars; drive 3: a tidy cake; drive 4: Mom never wakes up).
+
+GARAGE: things for the car, shown on the real car while driving. Unlocked by stars, no shop and no prices:
+1 star duck horn; 2 sunny yellow paint; 3 crown for the roof; 4 pom-pom aerial; 5 mint paint; 6 cow horn; 7 rocket fins; 8 flower-power stickers; 9 raspberry paint; 10 opera horn; 11 propeller hat for the car; 12 patchwork paint, cut from Grandma's quilt.
+The car is white until the player chooses otherwise. Horn: tap the car or press H.
+
+SCREENS: title, map (the quilt with both roads and four stops for the four drives), garage, pause, results. As in the first game:
+- every drive can be picked from the start;
+- pause offers continue, restart, map, sound, and exit to all games (../../index.html);
+- a bin on the map deletes all progress after asking.
+HUD: picture clock, Mom's meter, the drive's special picture (tower, cake or sleep), buttons collected, the Solomiia button with its current picture, and a thin ribbon at the bottom that shows how far it is to the next stop. Nothing else.
+"Are we there yet?" is Solomiia's running joke: she asks once per section, and Dad's answers get sillier.
+
+SOUND: made in code with the Web Audio API, no files, no recorded voices. Engine hum, stitched-road rumble, horns, honks, purring, squeaks, comic mumbling for speech. One cheerful tune per drive; drive 4 is a soft lullaby. Starts after the first tap or key. Mute is saved.
+
+SAVING: localStorage key "grandparents-road-v1" for stars, garage, chosen items and mute. No accounts, ads, analytics or network calls.
+
+McDONALD'S: the owner of this project wants the real name and logo at this stop: red sign, golden arches, white name. Model and draw the sign yourself; download nothing. Use the name and logo only on this building and its packaging, not in the title, cover or hub card. Keep the name, colours and logo shape in one file, src/brand.ts, together with a ready alternative called "MacDack" (an M made of two ducks' necks with big heads, beaks and eyes), so that one setting swaps every sign and package. Write in README.md how to switch.
+
+======================================================================
+9. HOW TO BUILD IT
+======================================================================
+FIRST read README.md, games/five-more-minutes/README.md, and skim that game's src/ and blender/ folders. Reuse its ideas: rules without graphics in src/sim, view in src/view, one config file, tests, bots, window.dev helpers.
+
+DO NOT CHANGE games/five-more-minutes, public/games/five-more-minutes or its Blender file. Copy what you need. Do not touch prompt.txt files.
+
+LIMITS
+- Free tools only. No paid services, no AI 3D generators (Meshy, Tripo, Hyper3D, Hunyuan3D), no asset libraries, no cloud rendering.
+- Build all models by hand with Blender Python.
+- three.js r188 with WebGLRenderer, Vite and TypeScript, already installed. No new runtime libraries, no physics engine: the road is a curve, and everything on it has a distance along the road and a sideways position.
+- Do not commit, push or publish. Ask the owner when everything is finished.
+
+SETTING UP
+- The folder already exists, so "npm run new-game" will refuse. Copy templates/game into games/grandparents-road by hand without overwriting anything, and replace __ID__, __TITLE__, __TITLE_JSON__ and "__ORDER__" (order 2).
+- game.json: title "Are we there yet?", a one-line tagline, a colour, status "draft" while working and "ready" at the end. The hub finds the game by itself. Make cover.jpg (960x600) from the finished game.
+- Models go to games/grandparents-road/blender/export/*.glb; "npm run models -- grandparents-road" writes them to public/games/grandparents-road/models/. Load them relative to document.baseURI, because the site runs in a subfolder.
+
+SKILLS, in .claude/skills. Load each one with the Skill tool before the work it covers. Where a skill suggests something else than this file, this file wins.
+- Plan and style: blender-director, cartoon-style, stylized-style, cozy-wholesome-mood, camera-cinematography
+- Car and road: vehicle-artist, genre-racing-sports (very short: clear edges, landmarks), procedural-modeling
+- People and animals: character-artist, creature-artist, retopology, uv-workflow, rigging, animation
+- World: environment-artist, vegetation-artist, prop-artist, set-dressing, materials, texture-workflow
+- Checks and export: asset-optimization, lod-pipeline (only if limits are missed), qa-review, export-pipeline
+- Game: threejs-fundamentals, threejs-loaders, threejs-geometry, threejs-shaders, threejs-textures, threejs-animation, threejs-lighting, threejs-interaction, threejs-audio, threejs-asset-pipeline, threejs-performance
+Do not use meshy-3d, realistic-style, hair-groom, cloth-sim, physics-sim, or the Unity, Unreal and Godot skills.
+
+BLENDER DIRECTOR
+blender-director leads all Blender work. Write a short production brief per asset group in games/grandparents-road/blender/briefs.md, then continue without waiting for approval. Silhouette before detail, topology before rigging, checks before export. Naming: COL_, SM_, MAT_, ARM_, AN_. Use the "look" tool wherever a skill says get_viewport_screenshot.
+
+BLENDER
+- Start with get_addon_status and get_scene_info. The first game's file (game-assets.blend) may be open. If it has unsaved changes, ask first. Never save over it. Work in a new file: games/grandparents-road/blender/road-trip.blend. 1 unit = 1 metre.
+- The first game's characters come from Python scripts (lib.py, face.py, solomiia.py, mom.py, dad.py, pigs.py, export_characters.py, export_dad.py). Copy them into the new blender/ folder, change ROOT in lib.py and every absolute path in the copies, and run the copies in the new file.
+- Existing clips are for standing and running. Add seated clips, 30 fps, looping unless noted:
+  Dad: drive, wave, sneeze-hold, laugh. Mom: sit, grip, panic (flapping hands), scream, cuddle a pig, sleep, hold the cake. Solomiia: sit, sing, binoculars, gadget, cheer; for mini-games: walk, tiptoe, carry, throw, push a trolley. Pigs: sit, bounce, squeak.
+  Grandparents: idle, wave, laugh, and one special each: Volodia flips a pancake, Vira sews, Ihor blows out candles, Nadiia pulls the rope. Goose: idle, walk, honk, flap. Liza: idle, walk, sleep, pounce. Ducks, cow, hedgehogs, dog: idle and walk.
+- Faces are shape keys. Mom needs: kind, worried, eyes-wide, scream (comic), blissful, asleep. All need blink and laugh.
+- Hands must really hold things: Dad's hands on the steering wheel, Mom's around the cake or the pig, Solomiia's on the binoculars. The first game solves this in the browser (src/view/actor.ts: two-bone arm IK and grips); copy that.
+- Triangles: people at most 20,000 each, car 12,000 with a simple interior, animals 1,500-6,000, props 200-2,000. Textures at most 1024 px. At most 4 bone influences. No scale keys on bones.
+- To save draw calls, export each person as at most three meshes: body, head, face.
+- Export with export_optimize_animation_keep_anim_armature=True, or constant poses get lost.
+- Eyelid triangles start folded flat, so their normals come out random. The first game repairs this on loading (roundFace in src/view/assets.ts); copy that.
+
+THREE.JS
+- Bend the world with one shared change to the vertex shader of all world materials (after the model matrix, using the distance ahead of the camera). Shadows and the mirror must still look right; objects must not be culled too early because of the bend.
+- The mirror is a second view of the car's inside with its own camera, only the family and the cabin on its layer, at low resolution and every second frame on phones.
+- Build the road from pieces that are made ahead of the car and reused behind it. Use InstancedMesh for trees, stitches, buttons and fences.
+- Fabric prints: a small atlas painted in code or in Blender. Fine patterns must not flicker in the distance (mipmaps, anisotropy).
+- Use setAnimationLoop and THREE.Timer. Cap the pixel ratio at 2. Pause when the tab is hidden. Free a drive's resources when leaving it.
+- The bubbles of speech must never cover the road ahead.
+
+LESSONS FROM THE FIRST GAME, from the owner's feedback:
+- The first version was too fast for a 6-year-old. Start gentle.
+- Controls must react only to pressed buttons, never act on their own.
+- Mom must never look angry or evil, and Solomiia must never look scared.
+- Animals should look like real animals, not balls.
+- Tools must be held properly in the hands.
+- Every rule must be understandable without reading: show it with a picture the first time.
+
+ORDER
+1. Grey-box of drive 1 with simple shapes: steering, potholes, meter, Solomiia button, one stop, arriving and being late, all working and fun.
+2. The car, the family sitting in it, and the mirror.
+3. Drive 1 finished: fabric world, three stops, Gorodok, Volodia and Vira, sound, menus.
+4. Drives 2, 3 and 4 with their special rules, stops, visits and the final scene.
+5. Garage, stars, saving, hub card and cover.
+6. Balance with bots, phone performance, bug fixing, README.
+Finish each stage and see it running before starting the next.
+
+======================================================================
+10. DONE MEANS
+======================================================================
+Check each of these by actually running the game, and report honestly anything that fails or could not be checked:
+[ ] "npm run dev" shows both games in the hub and this one starts from its card. "npm run build" and "npm test" succeed, including all tests of the first game. No errors in the browser console.
+[ ] The first game's files are unchanged by this work.
+[ ] All 4 drives can be won, can be late, and can be tried again from the last stop. Both visits and the final scene play and can be skipped.
+[ ] Automated tests cover: the car moves sideways only while a button is pressed; animals and vehicles can never be hit; the Solomiia button always picks the right job; the meter stops the car at 100 and nothing worse; the clock stands still at stops; a late retry always gives enough time; every star can be earned; the save survives a reload and can be reset.
+[ ] An automated check proves that every drive always has a free way at least 1.3 car widths wide past all obstacles, or a blocker that clears by itself.
+[ ] Bots play every drive at three skill levels: a beginner usually arrives within two tries, an average player on the first.
+[ ] Every mini-game works with keys and with touch and ends by itself.
+[ ] In screenshots at 1280x720 and 844x390, the faces in the mirror are readable, no hand or head pokes through the car, and neither the mirror nor speech bubbles cover the road ahead.
+[ ] Every hazard is visible at least 5 seconds ahead in all four fabrics, including at night.
+[ ] Keyboard works at 1920x1080; touch works at a phone-sized landscape screen, including steering while pressing the Solomiia button.
+[ ] Under 150 draw calls and 300,000 triangles per frame, mirror included, and under 15 MB to download. Aim for 60 fps on a computer and at least 30 on a mid-range phone. Say clearly if no real phone was tested.
+[ ] src/brand.ts switches every sign and package between McDonald's and MacDack.
+[ ] README.md of the game explains the controls, the rules, where to change the balance, how to switch the brand, and every choice you made yourself. The table in the main README.md lists the game.

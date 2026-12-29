@@ -1,0 +1,22 @@
+I want to create a game using blender and three.js.
+
+*** The high level idea of game
+Dad, Mom, and Dauther are driving the car on their way to visit grandparents. On the read they need to visit many places such as gas station, McDonalds or grocery shop. They also need to avoid bumps on the road and finish the trip on time.
+Dad is driver. Mom just sits and is constantly afraid of the things happening on the road, make it fun. And we need to come up with the idea of what Dather may do to help reach destination.
+There need to be 2 levels meaning 2 roads to grandparents. Each road is back and forth and each back/forth way should have it's own scenario and be part of the same level.
+Overall the game should be entertaining, rewarding, and funny and is for 6+ years kids.
+
+***Details
+I installed the skills from this repos:
+Blender: https://github.com/arjun988/blender-skills
+Three.js https://github.com/cloudai-x/threejs-skills
+The game shold be played in browser.
+It should be another game in the hub next to the previous one
+Use characters descriptions created in previous game
+Game is for 6 year old
+
+***The goal
+1) I want you to challange the game idea and question me till the game gaps would be filled in. Try to create a better and more entertained scenario
+2) Then I want you to investigate the skills and anderstend how to work with them
+3) Then I want you to question me all the details needed for the game such game ganre, style, mechanics, rewards or any other missing peaces to build the game
+4) Then I want to write a prompt to game-prompt.txt that will contain all the details and commnd to build such game in one shot. This prompt should be ready to be sent to /blender-director skill
