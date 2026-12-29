@@ -1,6 +1,6 @@
 import * as THREE from 'three';
 import type { Block, DriveSim, Slow } from '../sim/drive';
-import type { BlockKind } from '../sim/types';
+import type { BlockKind, Thing } from '../sim/types';
 import { Actor } from './actor';
 import type { Assets } from './assets';
 import { damp, lerp, smooth } from './gfx';
@@ -8,11 +8,13 @@ import type { World } from './world';
 
 const COLORS = [0xe8505a, 0xffc93c, 0x3fb8af, 0x7a6fd0, 0xff8f5a, 0xf49ac1];
 const FAR = 135;
+/** The colours of Mom's balloons, on the road and on the roof. */
+export const BALLOONS = [0xe8505a, 0xffc93c, 0x4fb3e8, 0x8fca66, 0xf49ac1, 0xb57be8, 0xff9d45];
 interface Crew { block: Block; root: THREE.Group; actors: Actor[]; props: THREE.Object3D[] }
 interface Truck { slow: Slow; root: THREE.Group; wheels: THREE.Object3D[] }
 /** Everything on the road: holes, buttons, vehicles, animals, and the lookout's markers. */
 export class Things {
-  group = new THREE.Group(); private still: { s: number; o: THREE.Object3D }[] = []; private buttons: THREE.InstancedMesh; private got: number[] = []; private trucks: Truck[] = []; private crews: Crew[] = []; private marks: THREE.InstancedMesh; private o = new THREE.Object3D(); private col = new THREE.Color(); private t = 0; private mice: { s: number; o: THREE.Object3D }[] = [];
+  group = new THREE.Group(); private still: { s: number; o: THREE.Object3D }[] = []; private buttons: THREE.InstancedMesh; private got: number[] = []; private trucks: Truck[] = []; private crews: Crew[] = []; private marks: THREE.InstancedMesh; private o = new THREE.Object3D(); private col = new THREE.Color(); private t = 0; private air: { t: Thing; i: number; got: number }[] = []; private balloons: THREE.InstancedMesh | null = null; private strings: THREE.InstancedMesh | null = null; private mice: { s: number; o: THREE.Object3D }[] = [];
   constructor(private w: DriveSim, private world: World, private assets: Assets) {
     for (const t of w.d.things) {
       if (t.kind === 'pothole' || t.kind === 'bump') { const o = assets.mesh(t.kind === 'pothole' ? 'f_pothole' : 'f_bump'); world.put(o, t.s, t.x, t.s); o.rotation.y = world.road.at(t.s).yaw + (t.kind === 'pothole' ? (t.s % 3 - 1) * 0.5 : 0); o.scale.set(t.w / (t.kind === 'pothole' ? 0.62 : 0.9), 1, t.kind === 'pothole' ? 1 : 1); o.castShadow = t.kind === 'bump'; this.still.push({ s: t.s, o }); }
@@ -20,6 +22,7 @@ export class Things {
       if (t.kind === 'mouse') { const o = assets.mesh('mouse'); this.mice.push({ s: t.s, o }); this.group.add(o); }
     }
     for (const x of this.still) this.group.add(x.o);
+    w.d.things.forEach(t => { if (t.kind === 'balloon') this.air.push({ t, i: this.air.length, got: 0 }); }); if (this.air.length) { const make = (n: string) => { const m = new THREE.InstancedMesh(assets.geo(n), assets.smooth, this.air.length); m.frustumCulled = false; this.group.add(m); return m; }; this.balloons = make('balloon'); this.strings = make('balloon_string'); this.balloons.castShadow = true; this.balloons.setColorAt(0, this.col); }
     this.buttons = new THREE.InstancedMesh(assets.geo('button'), assets.smooth, w.buttons.length); this.buttons.frustumCulled = false; this.buttons.castShadow = true; w.buttons.forEach((_, i) => { this.buttons.setColorAt(i, new THREE.Color(COLORS[Math.floor(i / 3) % 6])); this.got.push(0); }); this.group.add(this.buttons);
     this.marks = new THREE.InstancedMesh(assets.geo('marker'), new THREE.MeshLambertMaterial({ vertexColors: true, emissive: 0x333333 }), 14); this.marks.frustumCulled = false; this.marks.setColorAt(0, new THREE.Color()); this.group.add(this.marks);
   }
@@ -40,6 +43,7 @@ export class Things {
     this.t += dt; const w = this.w, s = w.s, near = (q: number) => q > s - 16 && q < s + FAR, W = this.world, o = this.o;
     for (const x of this.still) x.o.visible = near(x.s); for (const m of this.mice) { const k = (w.s - m.s + 34) / 34; m.o.visible = k > 0 && k < 1.5; if (m.o.visible) { const x = -4 + k * 7; W.put(m.o, m.s + 6, x, -Math.PI / 2, 0.02 + Math.abs(Math.sin(this.t * 14)) * 0.06); } }
     let shown = 0; w.buttons.forEach((b, i) => { if (b.got) this.got[i] = Math.min(1, this.got[i] + dt * 3.5); else this.got[i] = 0; if (this.got[i] >= 1 || b.s < s - 14 || b.s > s + 105) return; const g = this.got[i], p = W.road.at(b.s + (b.got ? (w.s - b.s) * g : 0), b.x); o.position.set(p.x, 0.62 + Math.sin(this.t * 3 + i) * 0.08 + g * 1.6, p.z); o.rotation.set(0, this.t * 2.2 + i * 0.4, 0); o.scale.setScalar(1 - g * 0.8); o.updateMatrix(); this.buttons.setMatrixAt(shown, o.matrix); this.buttons.setColorAt(shown++, this.col.set(COLORS[Math.floor(i / 3) % 6])); }); this.buttons.count = shown; this.buttons.instanceMatrix.needsUpdate = true; if (this.buttons.instanceColor) this.buttons.instanceColor.needsUpdate = true;
+    this.fly(dt);
     // vehicles
     for (const q of w.slows) { const has = this.trucks.find(t => t.slow === q), want = near(q.s) && q.off < 1; if (want && !has) this.trucks.push(this.truck(q)); if (has && !want) { this.free(has.root); this.trucks.splice(this.trucks.indexOf(has), 1); } }
     this.trucks = this.trucks.filter(t => { if (w.slows.includes(t.slow)) return true; this.free(t.root); return false; });
@@ -53,6 +57,15 @@ export class Things {
       for (const t of w.d.things) if (t.kind === 'pothole' || t.kind === 'bump') put(t.s, t.x, 1.1, 0xff5a4a); for (const b of w.blocks) if (b.state !== 'gone') put(b.s, 0, 2.6, 0xffb52e); for (const q of w.slows) if (q.off === 0) put(q.s, q.x, 3.2, 0xffb52e); let last = -99; for (const b of w.buttons) if (!b.got && b.s - last > 14) { last = b.s; put(b.s, b.x, 1.7, 0x46c46a); } }
     this.marks.count = n; this.marks.visible = n > 0; this.marks.instanceMatrix.needsUpdate = true; if (this.marks.instanceColor) this.marks.instanceColor.needsUpdate = true;
   }
+  /** Drive 5: balloons over the bumps. A caught one hurries to the roof. */
+  private fly(dt: number) {
+    if (!this.balloons || !this.strings) return; const w = this.w, o = this.o; let n = 0;
+    for (const b of this.air) {
+      const t = b.t as Extract<Thing, { kind: 'balloon' }>; if (w.caught.has(t)) b.got = Math.min(1, b.got + dt * 3); if (b.got >= 1 || t.s < w.s - 14 || t.s > w.s + FAR) continue;
+      const g = b.got, p = this.world.road.at(lerp(t.s, w.s, g), lerp(t.x, w.x, g)); o.position.set(p.x, 2.55 + Math.sin(this.t * 2 + b.i) * 0.10 + Math.sin(g * Math.PI) * 0.6, p.z); o.rotation.set(Math.sin(this.t * 1.7 + b.i) * 0.10, b.i, Math.sin(this.t * 1.3 + b.i) * 0.12); o.scale.setScalar(1.35 - g * 0.8); o.updateMatrix(); this.balloons.setMatrixAt(n, o.matrix); this.balloons.setColorAt(n, this.col.set(BALLOONS[b.i % 7])); this.strings.setMatrixAt(n++, o.matrix);
+    }
+    for (const m of [this.balloons, this.strings]) { m.count = n; m.visible = n > 0; m.instanceMatrix.needsUpdate = true; } this.balloons.instanceColor!.needsUpdate = true;
+  }
   /** Each kind of block has its own small act: waiting on the road, then leaving. */
   private act(c: Crew, dt: number) {
     const b = c.block, W = this.world, far = b.state === 'far', k = b.state === 'clearing' ? smooth(b.t / 1.5) : b.state === 'gone' ? 1 : 0, on = b.state === 'crossing' ? smooth(b.t / 3.2) : far ? 0 : 1, gone = b.state === 'gone' ? (this.w.t - (this.w.t - b.t)) : 0; W.put(c.root, b.s, 0); void gone;
@@ -63,5 +76,5 @@ export class Things {
     if (b.kind === 'snowman') { const p = c.props[0], bow = Math.sin(Math.min(1, k * 2) * Math.PI) * 0.6; p.position.set(-lerp(0, 5.6, smooth(k, 0.4, 1)), 0, 0); p.rotation.set(0.12 + bow, Math.PI, Math.sin(this.t * 2) * 0.04); }
     if (b.kind === 'wool') { const p = c.props[0], x = lerp(0, 6.4, k * k) + (on < 1 ? -(1 - on) * 6 : 0); p.position.set(-x, 1.15 + (on < 1 ? Math.abs(Math.sin(on * 7)) * 0.4 * (1 - on) : 0), 0); p.rotation.set(0.3, 0, x / 1.15); }
   }
-  dispose() { this.group.removeFromParent(); this.buttons.dispose(); (this.marks.material as THREE.Material).dispose(); this.marks.dispose(); }
+  dispose() { this.group.removeFromParent(); this.buttons.dispose(); (this.marks.material as THREE.Material).dispose(); this.marks.dispose(); this.balloons?.dispose(); this.strings?.dispose(); }
 }

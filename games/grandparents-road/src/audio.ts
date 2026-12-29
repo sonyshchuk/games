@@ -15,9 +15,18 @@ const W: Note[][] = [
   [[88, .5], [86, .5], [84, .5], [79, .5], [76, .5], [79, .5], [84, 1]], [[81, .5], [83, .5], [84, .5], [81, .5], [76, 1], [0, 1]], [[77, .5], [79, .5], [81, .5], [84, .5], [86, 1], [84, 1]], [[83, .5], [81, .5], [79, .5], [74, .5], [72, 1.5], [0, .5]],
 ];
 const N: Note[][] = [[[79, 1.5], [76, .5], [72, 1]], [[81, 1.5], [79, .5], [76, 1]], [[77, 1], [76, 1], [74, 1]], [[79, 2.5], [0, .5]], [[84, 1.5], [79, .5], [76, 1]], [[81, 1.5], [77, .5], [74, 1]], [[76, 1], [74, 1], [71, 1]], [[72, 2.5], [0, .5]]];
+/** Drive 5 bounces, drive 6 is a parrot's march that keeps repeating itself. */
+const F: Note[][] = [
+  [[72, .5], [79, .5], [0, .5], [79, .5], [84, 1], [79, 1]], [[77, .5], [81, .5], [0, .5], [81, .5], [84, 1], [81, 1]], [[79, .5], [83, .5], [0, .5], [83, .5], [86, 1], [83, 1]], [[84, .5], [83, .5], [81, .5], [79, .5], [76, 1], [0, 1]],
+  [[72, .5], [79, .5], [0, .5], [79, .5], [84, .5], [86, .5], [88, 1]], [[81, .5], [84, .5], [0, .5], [84, .5], [81, 1], [77, 1]], [[79, .5], [77, .5], [74, .5], [77, .5], [79, 1], [83, 1]], [[84, 1], [79, .5], [76, .5], [72, 1.5], [0, .5]],
+];
+const P: Note[][] = [
+  [[76, .5], [77, .5], [79, 1], [76, .5], [77, .5], [79, 1]], [[81, .5], [79, .5], [77, 1], [81, .5], [79, .5], [77, 1]], [[74, .5], [76, .5], [77, 1], [74, .5], [76, .5], [77, 1]], [[79, .5], [77, .5], [76, .5], [74, .5], [72, 1], [0, 1]],
+  [[84, .5], [83, .5], [84, 1], [84, .5], [83, .5], [84, 1]], [[81, .5], [84, .5], [81, .5], [77, .5], [81, 1], [0, 1]], [[79, .5], [79, .5], [83, .5], [79, .5], [77, .5], [74, .5], [71, 1]], [[72, .5], [76, .5], [79, .5], [76, .5], [72, 1.5], [0, .5]],
+];
 const SONGS: { tune: Note[][]; key: number; tempo: number; beats: number; chords: number[][] }[] = [];
-const CH = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]], CB = [[48, 52, 55], [50, 53, 57], [48, 52, 55], [43, 47, 50], [48, 52, 55], [50, 53, 57], [48, 52, 55], [43, 47, 50]], CN = [[48, 52, 55], [41, 45, 48], [50, 53, 57], [48, 52, 55], [48, 52, 55], [41, 45, 48], [43, 47, 50], [48, 52, 55]];
-SONGS.push({ tune: A, key: -3, tempo: 96, beats: 4, chords: CH }, { tune: A, key: 0, tempo: 118, beats: 4, chords: CH }, { tune: B, key: 2, tempo: 116, beats: 4, chords: CB }, { tune: W, key: -2, tempo: 112, beats: 4, chords: CH }, { tune: N, key: -5, tempo: 84, beats: 3, chords: CN });
+const CH = [[48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50], [48, 52, 55], [45, 48, 52], [41, 45, 48], [43, 47, 50]], CB = [[48, 52, 55], [50, 53, 57], [48, 52, 55], [43, 47, 50], [48, 52, 55], [50, 53, 57], [48, 52, 55], [43, 47, 50]], CF = [[48, 52, 55], [41, 45, 48], [43, 47, 50], [48, 52, 55], [48, 52, 55], [41, 45, 48], [43, 47, 50], [48, 52, 55]], CP = [[48, 52, 55], [41, 45, 48], [50, 53, 57], [43, 47, 50], [48, 52, 55], [41, 45, 48], [43, 47, 50], [48, 52, 55]], CN = [[48, 52, 55], [41, 45, 48], [50, 53, 57], [48, 52, 55], [48, 52, 55], [41, 45, 48], [43, 47, 50], [48, 52, 55]];
+SONGS.push({ tune: A, key: -3, tempo: 96, beats: 4, chords: CH }, { tune: A, key: 0, tempo: 118, beats: 4, chords: CH }, { tune: B, key: 2, tempo: 116, beats: 4, chords: CB }, { tune: W, key: -2, tempo: 112, beats: 4, chords: CH }, { tune: N, key: -5, tempo: 84, beats: 3, chords: CN }, { tune: F, key: 1, tempo: 120, beats: 4, chords: CF }, { tune: P, key: -1, tempo: 114, beats: 4, chords: CP });
 export class Audio {
   private c: AudioContext | null = null; private master!: GainNode; private music!: GainNode; private filter!: BiquadFilterNode; private noise!: AudioBuffer;
   private muted = false; private bar = 0; private nextBar = 0; private song = 0; private playing = false; private held = false; level = 0;
@@ -35,7 +44,7 @@ export class Audio {
   }
   hidden(h: boolean) { if (!this.c) return; if (h) void this.c.suspend(); else { void this.c.resume(); this.nextBar = Math.max(this.nextBar, this.c.currentTime + 0.05); } }
   setMuted(m: boolean) { this.muted = m; if (this.c) this.master.gain.setTargetAtTime(m ? 0 : 0.8, this.c.currentTime, 0.02); }
-  /** song 0 is the menu, 1-4 the drives */
+  /** song 0 is the menu, 1-6 the drives */
   startMusic(song: number) { if (this.playing && this.song === song) return; this.song = song; this.bar = 0; this.playing = true; if (this.c) this.nextBar = Math.max(this.c.currentTime + 0.05, 0); }
   stopMusic() { this.playing = false; }
   /** Muffles the music in slow motion and while paused. */
@@ -72,7 +81,7 @@ export class Audio {
   }
   /** Comic mumbling instead of speech: one short syllable per few letters. */
   mumble(who: string, text: string, soft = false) {
-    const V: Record<string, [number, OscillatorType]> = { mom: [330, 'triangle'], dad: [140, 'sawtooth'], solomiia: [470, 'triangle'], vira: [290, 'triangle'], volodia: [115, 'sawtooth'], nadiia: [310, 'triangle'], ihor: [155, 'sawtooth'], goose: [300, 'sawtooth'] }, [f, type] = V[who] ?? V.mom; if (who === 'goose') return this.honk();
+    const V: Record<string, [number, OscillatorType]> = { mom: [330, 'triangle'], dad: [140, 'sawtooth'], solomiia: [470, 'triangle'], vira: [290, 'triangle'], volodia: [115, 'sawtooth'], nadiia: [310, 'triangle'], ihor: [155, 'sawtooth'], goose: [300, 'sawtooth'], kate: [355, 'triangle'], coco: [640, 'square'] }, [f, type] = V[who] ?? V.mom; if (who === 'goose') return this.honk(); if (who === 'coco') { const n = Math.min(7, Math.max(2, Math.round(text.length / 4))); for (let i = 0; i < n; i++) this.tone(520 + Math.random() * 260, 900 + Math.random() * 300, 0.07, 0.055, 'square', i * 0.12); return; }
     const n = Math.min(9, Math.max(2, Math.round(text.length / 4))), v = (type === 'sawtooth' ? 0.07 : 0.13) * (soft ? 0.4 : 1), up = /[?!]$/.test(text) ? 1.25 : 0.9; for (let i = 0; i < n; i++) { const p = f * (0.9 + Math.random() * 0.25) * (i === n - 1 ? up : 1); this.tone(p, p * (0.92 + Math.random() * 0.2), 0.085, v, type, i * 0.105); }
   }
   bump(big: boolean) { this.tone(130, 55, 0.18, 0.55); this.air(0.08, 0.3, 700, 'lowpass'); if (big) this.tone(240, 420, 0.22, 0.16, 'triangle', 0.06); }
@@ -91,7 +100,16 @@ export class Audio {
   phone() { for (let r = 0; r < 2; r++) for (let i = 0; i < 9; i++) this.tone(i % 2 ? 1180 : 940, i % 2 ? 1180 : 940, 0.05, 0.12, 'square', r * 0.8 + i * 0.05); }
   honk(p = 1) { this.tone(310 * p, 280 * p, 0.17, 0.2, 'sawtooth'); this.tone(620 * p, 540 * p, 0.17, 0.07, 'square'); this.tone(290 * p, 250 * p, 0.2, 0.18, 'sawtooth', 0.2); }
   /** The car's horn: the ordinary one or one from the garage. */
-  horn(kind?: string) { if (kind === 'horn-duck') { for (const d of [0, 0.22]) { this.tone(560, 900, 0.08, 0.3, 'square', d); this.tone(900, 430, 0.12, 0.26, 'square', d + 0.09); } } else if (kind === 'horn-cow') this.moo(); else if (kind === 'horn-opera') [72, 76, 79, 84].forEach((n, i) => { for (const w of [0.995, 1.006]) this.tone(hz(n) * w, hz(n) * w, i === 3 ? 1.1 : 0.2, 0.11, 'sawtooth', i * 0.17); }); else { this.tone(415, 415, 0.32, 0.14, 'square'); this.tone(523, 523, 0.32, 0.12, 'square'); } }
+  horn(kind?: string) { if (kind === 'horn-duck') { for (const d of [0, 0.22]) { this.tone(560, 900, 0.08, 0.3, 'square', d); this.tone(900, 430, 0.12, 0.26, 'square', d + 0.09); } } else if (kind === 'horn-cow') this.moo(); else if (kind === 'horn-parrot') this.squawk(); else if (kind === 'horn-opera') [72, 76, 79, 84].forEach((n, i) => { for (const w of [0.995, 1.006]) this.tone(hz(n) * w, hz(n) * w, i === 3 ? 1.1 : 0.2, 0.11, 'sawtooth', i * 0.17); }); else { this.tone(415, 415, 0.32, 0.14, 'square'); this.tone(523, 523, 0.32, 0.12, 'square'); } }
+  /** Coco. */
+  squawk() { for (const d of [0, 0.2]) { this.tone(700, 1350, 0.09, 0.13, 'sawtooth', d); this.tone(1350, 620, 0.13, 0.12, 'sawtooth', d + 0.08); } }
+  /** A balloon: caught, filled, tied, let go. */
+  catchIt(n: number) { this.tone(300 + n * 45, 900 + n * 60, 0.13, 0.22, 'sine'); this.tone(hz(76 + n), hz(76 + n), 0.22, 0.16, 'triangle', 0.1); }
+  puff(k: number) { this.air(0.13, 0.16, 500 + k * 900, 'bandpass', 900 + k * 1200); }
+  whizz() { for (let i = 0; i < 9; i++) this.tone(420 - i * 22 + (i % 2) * 130, 330 - i * 20 + (i % 2) * 130, 0.16, 0.13, 'sawtooth', i * 0.15); }
+  brush() { this.air(0.5, 0.2, 1700, 'bandpass', 700); } snap() { this.air(0.05, 0.35, 3200, 'highpass'); this.tone(1500, 700, 0.06, 0.16, 'square', 0.05); }
+  /** The three instruments: -1 drum, 0 horn, 1 bell. `off` makes Coco sing out of tune. */
+  play(n: number, off = 0) { const d = Math.pow(2, off / 12); if (off) { const f = hz([67, 72, 79][n + 1]) * d; this.tone(f, f * 1.05, 0.2, 0.09, 'square'); return; } if (n < 0) { this.tone(190, 70, 0.22, 0.6); this.air(0.06, 0.25, 900, 'lowpass'); } else if (n) { this.tone(hz(91), hz(91), 0.7, 0.2); this.tone(hz(98), hz(98), 0.4, 0.07); } else { this.tone(hz(72), hz(72), 0.26, 0.15, 'sawtooth'); this.tone(hz(76), hz(76), 0.26, 0.08, 'sawtooth'); } }
   pour(k: number) { this.tone(220 + k * 520, 240 + k * 540, 0.07, 0.13, 'sine'); }
   foam() { this.air(0.9, 0.35, 2600, 'highpass'); this.boing(); }
   good() { [79, 84, 88].forEach((n, i) => this.tone(hz(n), hz(n), 0.22, 0.2, 'triangle', i * 0.07)); }
@@ -103,7 +121,9 @@ export class Audio {
   blip() { this.tone(hz(83), hz(83), 0.09, 0.14, 'triangle'); this.tone(hz(88), hz(88), 0.12, 0.14, 'triangle', 0.1); }
   crinkle() { for (let i = 0; i < 7; i++) this.air(0.05, 0.2, 2500 + (i % 3) * 700, 'bandpass', undefined, i * 0.06); }
   munch() { for (let i = 0; i < 4; i++) { this.air(0.09, 0.24, 1300, 'bandpass', 700, i * 0.32); this.tone(170, 120, 0.08, 0.12, 'triangle', i * 0.32); } }
-  hero() { [67, 72, 76, 79, 76, 79, 84].forEach((n, i) => { const d = [0, 0.13, 0.26, 0.39, 0.6, 0.73, 0.86][i]; this.tone(hz(n), hz(n), i === 6 ? 0.9 : 0.16, 0.2, 'square', d); this.tone(hz(n - 12), hz(n - 12), i === 6 ? 0.9 : 0.16, 0.14, 'triangle', d); }); this.air(0.8, 0.2, 400, 'bandpass', 2600, 0.5); }
+  /** The gum: blown up, and gone. */
+  blowGum() { for (let i = 0; i < 5; i++) this.tone(210 + i * 70, 300 + i * 95, 0.16, 0.13, 'sine', i * 0.13); this.air(0.7, 0.12, 500, 'bandpass', 1500); this.tone(420, 980, 0.3, 0.2, 'triangle', 0.65); }
+  popGum() { this.air(0.09, 0.6, 2200, 'bandpass', 500); this.tone(900, 130, 0.12, 0.35, 'square'); this.tone(300, 520, 0.18, 0.14, 'sine', 0.12); }
   clank() { for (let i = 0; i < 5; i++) this.tone(900 + Math.random() * 900, 700, 0.09, 0.12, 'triangle', i * 0.05); }
   pling() { [96, 91].forEach((n, i) => this.tone(hz(n), hz(n), 0.4, 0.16, 'sine', i * 0.1)); }
   note(i: number) { const n = [79, 76, 79, 76, 72, 74, 76, 77, 74, 72][i % 10]; this.tone(hz(n), hz(n), 0.5, 0.24, 'triangle'); this.tone(hz(n - 12), hz(n - 12), 0.6, 0.12); }

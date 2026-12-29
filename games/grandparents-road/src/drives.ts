@@ -1,18 +1,23 @@
 import type { Special, Thing } from './sim/types';
-export type StopId = 'fuel' | 'burger' | 'shop' | 'picnic' | 'tower' | 'tunnel' | 'bakery' | 'train' | 'night';
-export type MiniId = 'fill' | 'order' | 'trolley' | 'goose' | 'stack' | 'snow' | 'cake' | 'lullaby' | 'tiptoe';
-export type Fabric = 'summer' | 'sunset' | 'winter' | 'night';
+export type StopId = 'fuel' | 'burger' | 'shop' | 'picnic' | 'tower' | 'tunnel' | 'bakery' | 'train' | 'night' | 'wash' | 'fair' | 'photo' | 'band';
+export type MiniId = 'fill' | 'order' | 'trolley' | 'goose' | 'stack' | 'snow' | 'cake' | 'lullaby' | 'tiptoe' | 'wash' | 'balloon' | 'photo' | 'tune';
+export type Fabric = 'summer' | 'sunset' | 'winter' | 'night' | 'spring' | 'rainbow';
+export type ClockId = 'pancakes' | 'sun' | 'candles' | 'moon' | 'pizza' | 'rainbow';
 export interface Stop { s: number; id: StopId; mini: MiniId }
 export interface Drive {
-  id: number; level: 1 | 2; title: string; from: string; to: string; fabric: Fabric; special: Special; clock: 'pancakes' | 'sun' | 'candles' | 'moon';
+  id: number; level: 1 | 2 | 3; title: string; from: string; to: string; fabric: Fabric; special: Special; clock: ClockId;
   length: number; /** seconds of driving */ time: number; seed: number; stops: Stop[]; things: Thing[]; buttons: [number, number][];
   /** things that people say on the phone or in the car, by place */ lines: { s: number; who: Who; text: string }[];
 }
-export type Who = 'mom' | 'dad' | 'solomiia' | 'vira' | 'volodia' | 'nadiia' | 'ihor' | 'goose';
+export type Who = 'mom' | 'dad' | 'solomiia' | 'vira' | 'volodia' | 'nadiia' | 'ihor' | 'goose' | 'kate' | 'coco';
 /** n buttons in a row from one place to another, bending in the middle by `arc`. */
 const row = (s0: number, x0: number, s1: number, x1: number, n: number, arc = 0): [number, number][] => Array.from({ length: n }, (_, i) => { const t = n > 1 ? i / (n - 1) : 0; return [s0 + (s1 - s0) * t, x0 + (x1 - x0) * t + arc * Math.sin(t * Math.PI)]; });
 /** A hole "in the middle" (0) sits a little to one side, so that there is a clear way round it. */
 const hole = (s: number, x: number, w = 0.62): Thing => ({ kind: 'pothole', s, x: x || (s % 4 < 2 ? 0.34 : -0.34), w }), bump = (s: number, x: number, w = 0.9): Thing => ({ kind: 'bump', s, x: x || 0.5, w });
+/** A bump with a balloon over it, and a ramp with a balloon behind it: 5 m later the car is in the air for sure. */
+const lift = (s: number, x: number): Thing[] => [{ kind: 'bump', s, x, w: 0.5 }, { kind: 'balloon', s: s + 5, x }], jump = (s: number, big = false): Thing[] => [{ kind: 'ramp', s, x: 0, big }, { kind: 'balloon', s: s + 6, x: 0 }];
+/** Two holes that close one side of the road. `dir` is the way that stays open; Coco points the other way. */
+const trick = (s: number, dir: 1 | -1): Thing[] => [{ kind: 'trick', s, dir }, hole(s, -dir * 1.5), hole(s + 2, -dir * 0.3)];
 const L = -1.5, R = 1.5;
 
 export const DRIVES: Drive[] = [
@@ -61,4 +66,31 @@ export const DRIVES: Drive[] = [
     buttons: [...row(44, 0, 84, 0, 5, 1), ...row(140, 1.2, 160, 1.2, 3), ...row(190, -1.2, 210, -1.2, 3), ...row(274, 1.5, 294, 1.5, 3), ...row(320, 1.2, 340, 1.2, 3), ...row(356, 0, 372, 0, 3), ...row(430, -1, 450, -1, 3), ...row(540, 0, 556, 1.4, 2), ...row(562, 1.5, 580, 1.5, 3), ...row(670, -1.1, 704, -1.1, 4), ...row(744, -1, 780, 0, 4), ...row(818, 1.7, 838, 1.7, 3), ...row(936, -1.2, 954, -1.2, 3), ...row(1034, 0, 1056, 0, 3), ...row(1098, -1.2, 1116, -1.2, 3), ...row(1150, 1.2, 1170, 1.2, 3), ...row(1196, -1.5, 1216, -1.5, 3), ...row(1304, 1.7, 1322, 1.7, 3), ...row(1382, -1.2, 1400, -1.2, 3), ...row(1428, 1.2, 1446, 1.2, 3)],
     lines: [{ s: 35, who: 'dad', text: 'Shhh...' }, { s: 110, who: 'solomiia', text: 'are we there yet?' }, { s: 124, who: 'dad', text: 'shhh... almost' }, { s: 540, who: 'dad', text: 'ah... ah... aaah...' }, { s: 556, who: 'dad', text: '(phew)' }, { s: 1030, who: 'solomiia', text: 'are we there yet?' }, { s: 1044, who: 'dad', text: 'count the button stars' }],
   },
+  {
+    id: 5, level: 3, title: 'Hold on to the balloons!', from: 'Home', to: 'Lviv', fabric: 'spring', special: 'balloons', clock: 'pizza', length: 1500, time: 138, seed: 1.3,
+    stops: [{ s: 500, id: 'wash', mini: 'wash' }, { s: 1010, id: 'fair', mini: 'balloon' }],
+    things: [
+      ...lift(110, 1.35), hole(160, L), ...lift(210, -1.45), hole(262, R), hole(264, 0.3), ...jump(330), { kind: 'ducks', s: 344 }, hole(396, 0), ...lift(440, 1.45),
+      hole(572, R), ...lift(616, -1.45), { kind: 'tractor', s: 650, x: 1.35, until: 780 }, hole(810, L), ...jump(866, true), hole(880, 0), { kind: 'cow', s: 926 }, ...lift(964, 1.4),
+      hole(1076, L), hole(1078, -0.3), ...lift(1124, 1.45), ...jump(1190), { kind: 'hedgehogs', s: 1204 }, hole(1256, R), { kind: 'haycart', s: 1286, x: -1.35, until: 1400 }, hole(1420, 0), ...lift(1456, -1.4),
+    ],
+    buttons: [...row(44, 0, 80, 0, 4, 1), ...row(92, 0.8, 104, 1.35, 2), ...row(150, 1.3, 170, 1.3, 3), ...row(192, -1, 204, -1.4, 2), ...row(252, -1.7, 274, -1.7, 3), ...row(306, 0, 324, 0, 3), ...row(386, 1.5, 406, 1.5, 3), ...row(422, 1, 434, 1.4, 2), ...row(540, 0, 556, -1.2, 2), ...row(562, -1.2, 582, -1.2, 3), ...row(598, -1, 610, -1.4, 2), ...row(690, -1.1, 724, -1.1, 4), ...row(750, -1, 780, 0, 3), ...row(800, 1.3, 820, 1.3, 3), ...row(840, 0, 860, 0, 3), ...row(946, 0.8, 958, 1.4, 2), ...row(1040, 0, 1058, 1.4, 2), ...row(1068, 1.7, 1088, 1.7, 3), ...row(1106, 1, 1118, 1.4, 2), ...row(1160, 0, 1184, 0, 3), ...row(1246, -1.3, 1266, -1.3, 3), ...row(1310, 1.1, 1350, 1.1, 4), ...row(1412, 1.5, 1430, 1.5, 3)],
+    lines: [{ s: 25, who: 'mom', text: 'My balloons!' }, { s: 45, who: 'dad', text: 'Bumps are good today!' }, { s: 132, who: 'solomiia', text: 'We are flying! Are we flying?' }, { s: 240, who: 'dad', text: 'The car is on a diet!' }, { s: 410, who: 'solomiia', text: 'Are we there yet?' }, { s: 425, who: 'dad', text: 'Ask a balloon!' }, { s: 550, who: 'kate', text: 'I said bring NOTHING!' }, { s: 740, who: 'solomiia', text: 'Are we there yet?' }, { s: 755, who: 'dad', text: 'Up there? Or down here?' }, { s: 1050, who: 'mom', text: 'Is the road under us?' }, { s: 1360, who: 'kate', text: 'The pizza is in the oven!' }],
+  },
+  {
+    id: 6, level: 3, title: 'Who said turn left?', from: 'Lviv', to: 'Home', fabric: 'rainbow', special: 'trust', clock: 'rainbow', length: 1500, time: 140, seed: 4.4,
+    stops: [{ s: 510, id: 'photo', mini: 'photo' }, { s: 1000, id: 'band', mini: 'tune' }],
+    things: [
+      ...trick(140, 1), hole(196, 0), ...trick(250, -1), { kind: 'hedgehogs', s: 312 }, ...trick(372, -1), bump(424, L), hole(460, R),
+      ...trick(576, 1), { kind: 'tractor', s: 616, x: -1.35, until: 740 }, ...trick(786, -1), { kind: 'cow', s: 852 }, ...trick(912, 1), hole(956, L),
+      { kind: 'ramp', s: 1054, x: 0, big: true }, ...trick(1112, -1), { kind: 'ducks', s: 1176 }, ...trick(1242, 1), { kind: 'haycart', s: 1276, x: 1.35, until: 1380 }, ...trick(1424, -1), bump(1462, R),
+    ],
+    buttons: [...row(40, 0, 80, 0, 4, -1), ...row(130, 1.7, 152, 1.7, 3), ...row(186, -1.5, 206, -1.5, 3), ...row(242, -1.7, 262, -1.7, 3), ...row(280, 0, 298, 0, 3), ...row(364, -1.7, 384, -1.7, 3), ...row(414, 1.2, 434, 1.2, 3), ...row(452, -1.2, 470, -1.2, 3), ...row(548, 0, 560, 1.2, 2), ...row(568, 1.7, 588, 1.7, 3), ...row(650, 1.1, 684, 1.1, 4), ...row(716, 1, 746, 0, 3), ...row(778, -1.7, 798, -1.7, 3), ...row(904, 1.7, 924, 1.7, 3), ...row(948, 1.2, 966, 1.2, 3), ...row(1032, 0, 1048, 0, 3), ...row(1104, -1.7, 1124, -1.7, 3), ...row(1234, 1.7, 1254, 1.7, 3), ...row(1310, -1, 1346, -1, 4), ...row(1416, -1.7, 1436, -1.7, 3), ...row(1456, -1.2, 1474, -1.2, 2)],
+    lines: [{ s: 25, who: 'coco', text: 'HONK HONK!' }, { s: 40, who: 'dad', text: 'Who honked?' }, { s: 84, who: 'coco', text: 'Coco knows the way!' }, { s: 210, who: 'coco', text: 'AAAH! AAAH!' }, { s: 224, who: 'mom', text: 'That was not me!' }, { s: 330, who: 'solomiia', text: 'Are we there yet?' }, { s: 342, who: 'coco', text: 'Are we there yet?' }, { s: 440, who: 'dad', text: 'Yes! No. Who asked?' }, { s: 480, who: 'solomiia', text: 'Stop! A photo for aunt Kate!' }, { s: 540, who: 'coco', text: 'Squeak squeak!' }, { s: 690, who: 'dad', text: 'Good pigs! Oh. Coco.' }, { s: 830, who: 'coco', text: 'A bit salty!' }, { s: 1030, who: 'solomiia', text: 'Are we there yet?' }, { s: 1044, who: 'coco', text: 'Turn left! Turn left!' }, { s: 1200, who: 'mom', text: 'Coco, you are NOT a map!' }, { s: 1390, who: 'coco', text: 'La la LAAA!' }],
+  },
+];
+
+/** Two drives belong together: there and back again. */
+export const TRIPS: { name: string; town: string; who: Who[]; drives: [number, number] }[] = [
+  { name: 'Vira and Volodia', town: 'Gorodok', who: ['vira', 'volodia'], drives: [1, 2] }, { name: 'Nadiia and Ihor', town: 'Novy Rozdil', who: ['nadiia', 'ihor'], drives: [3, 4] }, { name: 'Aunt Kate', town: 'Lviv', who: ['kate'], drives: [5, 6] },
 ];

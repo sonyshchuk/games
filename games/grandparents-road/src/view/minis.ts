@@ -5,6 +5,7 @@ import type { Input } from '../sim/types';
 import { Cake as CakeModel } from './car';
 import { damp, lerp, smooth } from './gfx';
 import { brandFront, packTexture } from './sign';
+import { balloon, photo, tune, wash } from './kate-minis';
 import type { Stage } from './stage';
 
 export interface Show { update(dt: number, i: Input): void; /** a few seconds of applause at the end */ finish(): void }
@@ -101,5 +102,5 @@ function tiptoe(S: Stage, m: Tiptoe): Show {
     finish() { kid.reach = {}; mug.visible = false; kid.play('Dance', { speed: 0.7 }); kid.setFace('giggle'); },
   };
 }
-const SHOWS = { fill, order, trolley, goose, stack, snow, cake, lullaby, tiptoe };
+const SHOWS = { fill, order, trolley, goose, stack, snow, cake, lullaby, tiptoe, wash, balloon, photo, tune };
 export function show(S: Stage, m: Mini, f: Fabric): Show { S.open(f, { trees: m.id !== 'trolley' }); S.lift = 0.075; return (SHOWS[m.id] as (s: Stage, m: Mini) => Show)(S, m); }

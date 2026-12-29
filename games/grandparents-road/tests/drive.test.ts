@@ -38,12 +38,10 @@ describe('Mom and the Solomiia button', () => {
 });
 describe("Mom's jobs", () => {
   const hole = (s: number, x: number): Thing => ({ kind: 'pothole', s, x, w: 0.62 });
-  it('points the way round every hole of every drive, and following her is always right', () => {
-    for (const d of DRIVES) for (const o of d.things) for (const x0 of [-1.6, -0.8, 0, 0.8, 1.6]) if ('w' in o) {
-      const w = make(d.things.filter(t => 'w' in t && Math.abs(t.s - o.s) < 8), { special: d.special }); w.s = o.s - 28; w.x = x0; w.v = C.car.cruise; w.s = Math.min(...w.d.things.map(t => t.s)) - 28;
-      const ev = run(w, 4, () => I(w.warn ? w.warn.dir : 0)); expect(ev, `drive ${d.id} at ${o.s} from ${x0}`).not.toContain('hit'); }
+  it('says nothing about holes, but driving around one earns bubble gum', () => {
+    const w = make([hole(80, 0)]); w.s = 45; w.x = 0; const ev = run(w, 6, () => I(w.s > 58 && w.x < 1.7 ? 1 : 0)); expect(ev).toContain('dodge'); expect(ev).not.toContain('hit'); expect(w.gum).toBeGreaterThan(0);
+    const q = make([hole(80, 0)]); q.x = 1.8; expect(run(q, 9)).not.toContain('dodge');
   });
-  it('sees only butterflies when she is very worried', () => { const w = make([hole(80, 0)]); w.meter = 85; let silly = false; run(w, 6, I(), () => { silly ||= !!w.warn?.silly; }); expect(silly).toBe(true); });
   it('catches it with the bag if the button comes in time, even while the button rests', () => {
     const w = make([hole(60, 0)]); w.rest = 99; const ev = run(w, 9, () => I(0, w.job === 'bag')); expect(ev).toContain('sick'); expect(ev).toContain('job'); expect(ev).not.toContain('puke');
     const q = make([hole(60, 0)]); expect(run(q, 12)).toContain('puke');
@@ -51,8 +49,8 @@ describe("Mom's jobs", () => {
   it('a jump makes the pigs sick too', () => { const w = make([{ kind: 'ramp', s: 60, x: 0 }]); const ev = run(w, 12); expect(ev.indexOf('sick')).toBeGreaterThan(ev.indexOf('hop')); expect(ev).toContain('puke'); });
   it('gives nobody a bag while she sleeps', () => { const w = make([hole(60, 0)], { special: 'sleep' }); let bag = false; const ev = run(w, 10, I(), () => { bag ||= w.job === 'bag'; }); expect(bag).toBe(false); expect(ev).toContain('puke'); expect(ev).not.toContain('snack'); });
   it('hands out sandwiches once per stretch', () => { const w = make(); let v = 0; expect(run(w, 30, I(), () => { v = Math.max(v, w.v); }).filter(e => e === 'snack').length).toBe(1); expect(v).toBeGreaterThan(C.car.cruise); expect(w.v).toBeCloseTo(C.car.cruise); });
-  it('Super Mom clears the road, takes the car over holes and collects every button', () => {
-    const w = make([hole(120, 0), { kind: 'cow', s: 150 }], { buttons: [[130, -1.8]] }); run(w, 7); w.x = 1.5; w.hero = 100; expect(w.job).toBe('super'); w.x = 0; w.step(dt, I(0, true)); expect(w.superT).toBeGreaterThan(0); const ev = run(w, 8); expect(ev).toEqual(expect.arrayContaining(['zap', 'lift', 'button', 'super-end'])); expect(ev).not.toContain('hit'); expect(ev).not.toContain('wait'); expect(w.meter).toBe(0); expect(w.hero).toBeLessThan(100);
+  it("Mom's bubble clears the road, takes the car over holes and collects every button", () => {
+    const w = make([hole(120, 0), { kind: 'cow', s: 150 }], { buttons: [[130, -1.8]] }); run(w, 7); w.x = 1.5; w.gum = 100; expect(w.job).toBe('bubble'); w.x = 0; w.step(dt, I(0, true)); expect(w.bubbleT).toBeGreaterThan(0); const ev = run(w, 8); expect(ev).toEqual(expect.arrayContaining(['zap', 'lift', 'button', 'pop'])); expect(ev).not.toContain('hit'); expect(ev).not.toContain('wait'); expect(w.meter).toBe(0); expect(w.gum).toBeLessThan(100);
   });
 });
 describe('time', () => {
@@ -67,7 +65,28 @@ describe('cargo', () => {
   it('jars slide off when steered wildly, stay when steered gently', () => { const w = make([], { special: 'tower' }), q = make([], { special: 'tower' }); let n = 0; const ev = run(w, 20, () => I(n++ % 60 < 30 ? 1 : -1)); expect(ev).toContain('jar'); n = 0; run(q, 20, () => I(n++ % 300 < 18 ? (n % 600 < 300 ? 1 : -1) : 0)); expect(q.jars).toBe(5); });
   it('the cake survives everything', () => { const w = make([], { special: 'cake' }); let n = 0; run(w, 60, () => I(n++ % 50 < 25 ? 1 : -1)); expect(w.cake).toBe(0); expect(w.status).toBe('driving'); });
 });
-describe('the four drives', () => {
+describe('drive 5: balloons', () => {
+  const D = DRIVES[4], lift = (s: number, x: number): Thing[] => [{ kind: 'bump', s, x, w: 0.5 }, { kind: 'balloon', s: s + 5, x }];
+  it('has ten balloons, and driving straight on is not enough for the star', () => { expect(D.things.filter(t => t.kind === 'balloon').length).toBe(10); const w = new DriveSim(D); for (let n = 0; n < 60 * 500 && w.status !== 'arrived' && w.status !== 'late'; n++) w.status === 'stop' ? w.leaveStop(0) : w.step(dt, I()); expect(w.balloons).toBeGreaterThan(0); expect(w.balloons).toBeLessThan(C.balloon.goal); });
+  it('a hop over the bump catches it, driving past does not', () => { const a = make(lift(60, 1.4), { special: 'balloons' }), b = make(lift(60, 1.4), { special: 'balloons' }); a.x = 1.4; const ev = run(a, 9); expect(ev).toContain('balloon'); expect(ev).not.toContain('hit'); expect(a.balloons).toBe(1); b.x = -0.6; expect(run(b, 9)).toContain('missed-balloon'); expect(b.balloons).toBe(0); });
+  it('more balloons, longer float, and still sick pigs', () => { const air = (n: number) => { const w = make(lift(60, 0), { special: 'balloons' }); w.balloons = n; let m = 0; expect(run(w, 12, I(), () => { m = Math.max(m, w.airFor); })).toContain('sick'); return w.high * 100 + m; }; expect(air(8)).toBeGreaterThan(air(1)); });
+  it('always floats over the animals behind a ramp and never comes down on them', () => {
+    for (const n of [0, 3, 9]) for (const x of [-1.4, 0, 1.4]) for (const kind of ['ducks', 'cow', 'hedgehogs'] as const) { const w = make([{ kind: 'ramp', s: 100, x: 0 }, { kind, s: 114 }], { special: 'balloons' }); w.balloons = n; w.x = x; let bad = false; const ev = run(w, 25, I(), () => { const b = w.blocks[0]; if (b.state !== 'gone' && b.state !== 'clearing' && Math.abs(b.s - w.s) < 2 && !w.air) bad = true; }); expect(bad).toBe(false); expect(ev).toContain('over'); expect(w.s).toBeGreaterThan(150); }
+  });
+  it('waits for the animals when it goes past the ramp', () => { const w = make([{ kind: 'ramp', s: 100, x: 0 }, { kind: 'cow', s: 114 }], { special: 'balloons' }); w.x = 1.85; let near = 99; run(w, 25, I(1), () => { if (w.blocks[0].state !== 'gone') near = Math.min(near, w.blocks[0].s - w.s); }); expect(near).toBeGreaterThan(C.animals.gap - 0.5); });
+  it('keeps the balloons after a retry, and never counts one twice', () => { const w = make(lift(60, 0), { special: 'balloons' }); run(w, 9); w.time = 0.001; w.step(dt, I()); w.retry(); expect(w.balloons).toBe(1); run(w, 9); expect(w.balloons).toBe(1); });
+  it('a good round at the pump gives one more, never more than ten', () => { const w = new DriveSim(D); w.s = 1010; w.stopIndex = 1; w.status = 'stop'; w.balloons = 10; w.leaveStop(1); expect(w.balloons).toBe(10); });
+});
+describe('drive 6: whom to trust', () => {
+  const trick = (s: number, dir: 1 | -1): Thing[] => [{ kind: 'trick', s, dir }, { kind: 'pothole', s, x: -dir * 1.5, w: 0.62 }, { kind: 'pothole', s: s + 2, x: -dir * 0.3, w: 0.62 }];
+  it('Coco is always wrong, and the other way is always free', () => {
+    for (const t of DRIVES[5].things) if (t.kind === 'trick') for (const x0 of [-1.2, 0, 1.2]) for (const who of ['road', 'coco']) { const w = make(DRIVES[5].things.filter(o => o === t || (o.kind === 'pothole' && o.s >= t.s && o.s <= t.s + 2)), { special: 'trust', length: 2000 }); w.s = t.s - 36; w.x = x0; w.v = C.car.cruise; const ev = run(w, 5, () => I(w.s > t.s + 3 ? 0 : who === 'road' ? t.dir : -t.dir), () => { if (w.coco) expect(w.coco.dir).toBe(-t.dir); }); expect(ev.includes('tricked'), `${who} at ${t.s} from ${x0}`).toBe(who === 'coco'); }
+  });
+  it('counts one trick once', () => { const w = make(trick(60, 1), { special: 'trust' }); w.x = -1.5; expect(run(w, 10).filter(e => e === 'tricked').length).toBe(1); expect(w.tricked).toBe(1); });
+  it('a cracker keeps Coco quiet for a while, twice per stretch', () => { const w = make([...trick(80, 1), ...trick(180, -1), ...trick(360, 1), ...trick(520, 1)], { special: 'trust' }); let n = 0; run(w, 60, () => { const go = w.job === 'cracker' && w.ready; if (go) n++; return I(0, go); }, () => { if (w.quiet > 0) expect(w.coco).toBeNull(); }); expect(n).toBe(2); expect(w.crackers).toBe(0); });
+  it('the fourth trick costs the star', () => { const w = make([], { special: 'trust' }); w.tricked = 3; expect(w.stars()[2]).toBe(true); w.tricked = 4; expect(w.stars()[2]).toBe(false); });
+});
+describe('the six drives', () => {
   for (const d of DRIVES) {
     it(`drive ${d.id}: there is always a way round, 1.3 car widths wide`, () => {
       const need = C.car.half * 2 * 1.3; type O = { a: number; b: number; s: number; long: number }; const all: O[] = [];
@@ -81,7 +100,7 @@ describe('the four drives', () => {
   }
 });
 describe('mini-games', () => {
-  for (const id of ['fill', 'order', 'trolley', 'goose', 'stack', 'snow', 'cake', 'lullaby', 'tiptoe'] as MiniId[]) it(`${id}: ends by itself, rewards playing well`, () => {
+  for (const id of ['fill', 'order', 'trolley', 'goose', 'stack', 'snow', 'cake', 'lullaby', 'tiptoe', 'wash', 'balloon', 'photo', 'tune'] as MiniId[]) it(`${id}: ends by itself, rewards playing well`, () => {
     const idle = makeMini(id, seeded(3)); let t = 0; while (!idle.done && t < 60) { idle.step(dt, I()); t += dt; } expect(idle.done).toBe(true); expect(t).toBeLessThan(41); expect(idle.score).toBeGreaterThanOrEqual(0);
     let sum = 0; for (let g = 1; g <= 8; g++) { const r = seeded(g * 7), m = makeMini(id, r), b = new MiniBot(SKILLS[2], r); while (!m.done) m.step(dt, b.input(m, dt)); expect(m.score).toBeLessThanOrEqual(1); sum += m.score / 8; } expect(sum).toBeGreaterThan(0.75);
   });

@@ -66,6 +66,33 @@ def rope(hang):
         for s,n in SD: k=.5+.5*S_(t,1,0 if s>0 else .5); arm(p,n,(-30-46*k,s*6,0),(-88+36*k,0,s*-30))
         return p
     return 30,f,2
+def kate(g): # neckline, armholes, a loose belt line and the silver necklace
+    m=Mesh(); A,ts,TW=g['A'],g['ts'],g['TW']; sh=g['sh']
+    m.loft([((0,.004+l*.2,1.374+h),*r(.086+l,.080+l),{'chest':.8,'neck':.2}) for l,h in((-.006,.004),(.006,.010),(.014,.002),(.012,-.010))],30,1,(.76,.26,.99,.49),False,False)
+    for s,n in SD: q=V((s*(sh-.004),0,1.306)); m.tube([q+V((s*.004,cos(tau*j/18)*.066,sin(tau*j/18)*.068)) for j in range(19)],.010,6,{'chest':.8,f'arm_upper_{n}':.2},(.76,.26,.99,.49),caps=False)
+    def chain(w,d,z0,n,rr,kind):
+        P=[]
+        for j in range(n): t=j/(n-1); f=lerp(-w,w,t); sag=sin(pi*t); z=z0-d*sag**1.2; P.append(ts(min(z,1.375),f*(.62+.38*sag),.016))
+        m.tube(P,.0042,5,{'chest':1.},A['trim'])
+        for j in range(2,n-2,1 if kind else 2):
+            p=P[j]; k=sin(pi*j/(n-1)); q=V((0,-.008,-.012))
+            if kind==1: m.ball(p+q,(rr*(.6+.5*k),.006,rr*(.6+.5*k)),9,5,{'chest':1.},A['trim'] if j%2 else A['shine'])
+            elif kind==2: m.ball(p+q*1.4,(rr*.55,.006,rr*(.9+.9*k)),8,5,{'chest':1.},A['trim'])
+            else: m.ball(p,(rr,rr*.6,rr),7,4,{'chest':1.},A['shine'])
+    chain(.95,.030,1.352,17,.007,0); chain(1.05,.075,1.345,15,.013,1); chain(1.12,.125,1.338,15,.012,2)
+    g['out'](m,'Necklace',60)
+def hug(hang): # arms wide open, up on her toes
+    def f(t):
+        b=S_(t); p=hang({'@hips':(0,0,.012+.012*b),'spine':(-4,0,0),'chest':(-6+b*2,0,S_(t)*3),'head':(-6,S_(t)*4,0)})
+        for s,n in SD: arm(p,n,(-34,s*(-58+5*b),0),(-14,0,s*(-16-8*b)))
+        return p
+    return 40,f,2
+def dash(hang): # running after the car, one arm up
+    def f(t):
+        a=S_(t); q=abs(S_(t,1,.25)); p={'@hips':(0,0,.05*q-.045),'hips':(9,a*3,a*8),'spine':(6,0,-a*7),'chest':(3,0,-a*7),'head':(-13+q*4,a*3,a*5)}
+        for s,n in SD: o=0 if s>0 else .5; k=S_(t,1,o); p[f'leg_upper_{n}']=(-k*36-10,0,0); p[f'leg_lower_{n}']=(14+max(0,S_(t,1,o+.62))*70,0,0); p[f'foot_{n}']=(-k*14,0,0)
+        arm(p,'L',(S_(t)*40,14,0),(-70,0,-10)); arm(p,'R',(-30,70-8*S_(t,2),0),(-20,30-20*S_(t,2,.1),0)); return p
+    return 18,f,1
 MEN=dict(cheek=.085,jaw=.0,nose=.0230)
 P_=dict(
  Volodia=dict(MEN,fem=False,thin=False,head=(.172,.160,.182),scale=(1.,1.,1.),sh=.222,sleeve=1.02,trz=1.06,slippers=True,both=True,armout=-6,bellyout=4,
@@ -83,7 +110,11 @@ P_=dict(
  Nadiia=dict(fem=True,thin=False,head=(.164,.153,.180),cheek=.06,jaw=.06,nose=.0155,scale=(.880,.94,.930),sh=.176,sleeve=.98,hem=.22,flare=.075,slippers=False,both=False,armout=0,part=-15,
   torso=[(1.385,.066,.062,0.),(1.362,.100,.086,.002),(1.335,.148,.110,.002),(1.27,.174,.142,-.008),(1.19,.178,.152,-.010),(1.10,.176,.152,-.014),(1.02,.184,.166,-.022),(.96,.192,.172,-.020),(.900,.198,.168,-.012)],torsoTex='extra',sleeveTex='top',cuff='trim',
   col=dict(brow='a39d98',button='ffe08a',shoe='7a3550',trim='a81f4e',under='c9a48c',strap='a81f4e',dark='33241f',lip='d0566a'),tex=dict(top=knit('b92a5c','e0558a',12),low=plaid('3d4b7d','2f3a66','c8a2d8',7),extra=weave('fff6e8','ffffff',40,40)),
-  hair=('d5d3d2','f3f2f1','ffffff'),iris=('2a4a35','6aa57c'),do='bob',length=.56,clothes=nadiia,special=rope))
-for n in (os.environ.get('WHO') or 'Volodia,Vira,Ihor,Nadiia').split(','): make(n,P_[n])
+  hair=('d5d3d2','f3f2f1','ffffff'),iris=('2a4a35','6aa57c'),do='bob',length=.56,clothes=nadiia,special=rope),
+ Kate=dict(fem=True,thin=True,head=(.160,.152,.182),cheek=.045,jaw=.10,nose=.0145,scale=(.945,.90,.945),sh=.158,sleeve=1.,hem=.40,flare=.105,slippers=False,sandals=True,bare=True,both=False,armout=2,part=7,
+  torso=[(1.385,.064,.060,0.),(1.362,.094,.080,.002),(1.335,.138,.098,.002),(1.27,.156,.124,-.008),(1.19,.150,.122,-.008),(1.10,.146,.116,-.002),(1.02,.156,.124,-.002),(.96,.168,.134,-.004),(.900,.180,.144,-.002)],torsoTex='top',sleeveTex='top',cuff='trim',
+  col=dict(brow='4a2d1f',button='d8dbe2',shoe='d8c3a2',trim='c9cdd8',under='f5c39c',strap='6b5d3a',dark='2a1710',lip='cf6a66'),tex=dict(top=weave('6f6340','85774f',64,64),low=weave('6f6340','85774f',72,72),extra=weave('5f5436','75683f',40,40)),face=dict(lid=.06,smile=1.05,brow=.35),
+  hair=('26140d','4a2b1c','8a5b42'),iris=('2f170d','7a4426'),do='long',clothes=kate,special=hug,more=dict(Run=dash)))
+for n in (os.environ.get('WHO') or 'Volodia,Vira,Ihor,Nadiia,Kate').split(','): make(n,P_[n])
 if not os.environ.get('EXPORT'):
-    for i,n in enumerate((os.environ.get('WHO') or 'Volodia,Vira,Ihor,Nadiia').split(',')): bpy.data.objects['ARM_'+n].location=(i*.95,0,0)
+    for i,n in enumerate((os.environ.get('WHO') or 'Volodia,Vira,Ihor,Nadiia,Kate').split(',')): bpy.data.objects['ARM_'+n].location=(i*.95,0,0)

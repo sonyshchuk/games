@@ -4,11 +4,11 @@ import { clone } from 'three/addons/utils/SkeletonUtils.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { feltMaterial, feltTexture } from './gfx';
 
-export type PersonId = 'solomiia' | 'mom' | 'dad' | 'capybara' | 'johnson' | 'volodia' | 'vira' | 'ihor' | 'nadiia';
-export type AnimalId = 'goose' | 'liza' | 'duck' | 'duckling' | 'cow' | 'hedgehog' | 'dog';
+export type PersonId = 'solomiia' | 'mom' | 'dad' | 'capybara' | 'johnson' | 'volodia' | 'vira' | 'ihor' | 'nadiia' | 'kate';
+export type AnimalId = 'goose' | 'coco' | 'liza' | 'duck' | 'duckling' | 'cow' | 'hedgehog' | 'dog';
 export type ActorId = PersonId | AnimalId;
-export const PEOPLE: PersonId[] = ['solomiia', 'mom', 'dad', 'capybara', 'johnson', 'volodia', 'vira', 'ihor', 'nadiia'];
-export const ANIMALS: AnimalId[] = ['goose', 'liza', 'duck', 'duckling', 'cow', 'hedgehog', 'dog'];
+export const PEOPLE: PersonId[] = ['solomiia', 'mom', 'dad', 'capybara', 'johnson', 'volodia', 'vira', 'ihor', 'nadiia', 'kate'];
+export const ANIMALS: AnimalId[] = ['goose', 'coco', 'liza', 'duck', 'duckling', 'cow', 'hedgehog', 'dog'];
 export interface CharacterFile { scene: THREE.Object3D; animations: THREE.AnimationClip[] }
 
 /** Everything that comes out of Blender. A model that is missing shows up as a pink box, so the game always runs. */
@@ -18,7 +18,7 @@ export class Assets {
   /** sewn from felt: the landscape and the houses */ felt = feltMaterial(feltTexture());
   private box = new THREE.BoxGeometry(1, 1, 1).translate(0, 0.5, 0);
   async load(progress: (p: number) => void) {
-    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), names = [...PEOPLE, ...ANIMALS, 'car', 'world', 'things', 'stops', 'home']; let done = 0;
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder), names = [...PEOPLE, ...ANIMALS, 'car', 'world', 'things', 'stops', 'home', 'lviv']; let done = 0;
     this.box.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: 72 }, (_, i) => [1, 0.6, 0.75][i % 3]), 3));
     await Promise.all(names.map(async n => {
       try {

@@ -7,13 +7,14 @@ import { Actor, type Reach } from './actor';
 import type { Assets } from './assets';
 import { Treats } from './treats';
 import { canvas, damp, lerp, quiltTexture } from './gfx';
+import { BALLOONS } from './things';
 
 /** Layer of the family and the cabin: the only thing the family mirror sees. */
 export const CABIN = 1;
-export type Guest = 'goose' | 'liza';
+export type Guest = 'goose' | 'liza' | 'coco';
 const WHEELS = [[0.85, 1.22], [-0.85, 1.22], [0.85, -1.2], [-0.85, -1.2]], R = 0.33;
 /** Where everybody sits: hips on the seat, facing forward (+z). The driver sits on the left, which is +x. */
-export const SEATS = { dad: [0.40, 0.30, 0.10], mom: [-0.40, 0.30, 0.10], solomiia: [0, 0.57, -0.62], capybara: [0.14, 1.00, 0.24], johnson: [-0.14, 1.00, 0.24], goose: [0.50, 0.58, -0.70], liza: [-0.40, 0.76, 0.34] } as const;
+export const SEATS = { dad: [0.40, 0.30, 0.10], mom: [-0.40, 0.30, 0.10], solomiia: [0, 0.57, -0.62], capybara: [0.14, 1.00, 0.24], johnson: [-0.14, 1.00, 0.24], goose: [0.50, 0.58, -0.70], liza: [-0.40, 0.76, 0.34], coco: [0.33, 1.20, -0.62] } as const;
 /** Where a car-sick pig hangs out: left and right, sill height, the rear side windows, so the camera behind the car sees it. */
 const WINDOW = [0.84, 1.08, -0.30];
 export class Car {
@@ -39,16 +40,40 @@ export class Car {
   sit() { this.well(); this.treats.clear(); const f = this.family; f.dad.play('Drive'); f.mom.play('Sit'); f.solomiia.play('Sit'); f.capybara.play('Sit'); f.johnson.play('Sit'); this.hands(); }
   hands(on = true) { const at = (x: number): Reach => ({ tool: 'rim', at: [0, 0, 0], thing: this.wheel, grip: { point: [x, 0.02, 0.0], bar: [0, 1, 0], fingers: [0, 0.1, 1] } }); this.family.dad.reach = on && this.assets.has('car_steering') ? { L: at(0.185), R: at(-0.185) } : {}; }
   guest(g: Guest, on: boolean) { let a = this.guests[g]; if (on && !a) { a = new Actor(g, this.assets); this.guests[g] = a; this.seat(a, g); a.shadow(false); a.play(g === 'liza' ? 'Sleep' : 'Idle'); } if (a) a.root.visible = on; return a; }
+  // ---- drive 5: Mom's balloons, tied to the roof. One call for all balloons, one for all strings.
+  private bunch: THREE.InstancedMesh | null = null; private ties: THREE.LineSegments | null = null; private tied = 0; private pull = 0;
+  /** So many balloons on the roof. */
+  fly(n: number) {
+    if (n && !this.bunch) { this.bunch = new THREE.InstancedMesh(this.assets.geo('balloon'), this.assets.smooth, 10); this.bunch.frustumCulled = false; this.bunch.castShadow = true; for (let i = 0; i < 10; i++) this.bunch.setColorAt(i, new THREE.Color(BALLOONS[i % 7])); const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(60), 3)); this.ties = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff })); this.ties.frustumCulled = false; this.body.add(this.bunch, this.ties); }
+    this.tied = n; if (this.bunch && this.ties) { this.bunch.count = n; this.bunch.visible = this.ties.visible = n > 0; this.ties.geometry.setDrawRange(0, n * 2); }
+  }
+  /** They fan out to both sides and trail behind, so that the road stays in view. */
+  private sway(dt: number, v: number) {
+    if (!this.tied || !this.bunch || !this.ties) return; this.pull = lerp(this.pull, Math.min(1, v / 12), damp(dt, 3)); const o = new THREE.Object3D(), at = this.ties.geometry.getAttribute('position') as THREE.BufferAttribute;
+    for (let i = 0; i < this.tied; i++) { const side = i % 2 ? 1 : -1, r = Math.floor(i / 2), a = this.t * (1.6 + r * 0.2) + i * 1.9, x = side * (0.34 + r * 0.17) + this.lean * 6 + Math.sin(a) * 0.05, y = 2.28 + (r % 3) * 0.17 + (1 - this.pull) * 0.35 + Math.cos(a) * 0.04, z = -0.25 - (r % 2) * 0.35 - this.pull * (0.45 + r * 0.05); o.position.set(x, y, z); o.rotation.set(-0.5 * this.pull + Math.sin(a) * 0.08, i, -side * 0.25); o.scale.setScalar(0.58); o.updateMatrix(); this.bunch.setMatrixAt(i, o.matrix); at.setXYZ(i * 2, side * 0.42, 1.78, -0.3); at.setXYZ(i * 2 + 1, x, y, z); } this.bunch.instanceMatrix.needsUpdate = true; at.needsUpdate = true;
+  }
+  // ---- Mom's bubble gum: a small one at her mouth, then a giant one around the car
+  private gum: THREE.Mesh | null = null; private chew: THREE.Mesh | null = null; private gumT = 0;
+  private blow(dt: number, left: number) {
+    if (left <= 0) { this.gumT = 0; if (this.gum) this.gum.visible = this.chew!.visible = false; return 0; }
+    if (!this.gum) {
+      const ball = new THREE.SphereGeometry(1, 40, 24), mat = new THREE.ShaderMaterial({ transparent: true, depthWrite: false, vertexShader: 'varying vec3 vN; varying vec3 vP; void main() { vec4 p = modelViewMatrix * vec4(position, 1.0); vP = p.xyz; vN = normalize(normalMatrix * normal); gl_Position = projectionMatrix * p; }', fragmentShader: 'varying vec3 vN; varying vec3 vP; void main() { vec3 n = normalize(vN), v = normalize(-vP); float rim = pow(1.0 - abs(dot(n, v)), 1.8), shine = smoothstep(0.982, 0.993, dot(n, normalize(vec3(-0.45, 0.62, 0.64)))); gl_FragColor = vec4(mix(vec3(1.0, 0.30, 0.58), vec3(1.0), shine), 0.20 + 0.62 * rim + 0.55 * shine);\n#include <colorspace_fragment>\n}' });
+      this.gum = new THREE.Mesh(ball, mat); this.gum.renderOrder = 5; this.body.add(this.gum); this.chew = new THREE.Mesh(ball, new THREE.MeshPhongMaterial({ color: 0xff7ab4, shininess: 120 })); this.chew.layers.enable(CABIN); const m = this.family.mom, head = m.bones.get('head')!; m.root.updateMatrixWorld(true); const h = m.root.worldToLocal(head.getWorldPosition(new THREE.Vector3())); this.chew.position.set(h.x, h.y + 0.045, h.z + 0.2); m.root.add(this.chew);
+    }
+    this.gumT += dt; const small = Math.min(1, this.gumT / 0.55), t = Math.max(0, this.gumT - 0.45) / 0.55, k = t >= 1 ? 1 : Math.max(0, 1 + 2.7 * Math.pow(t - 1, 3) + 1.7 * Math.pow(t - 1, 2)), wob = Math.sin(this.t * 7) * 0.025;
+    this.chew!.visible = true; this.chew!.scale.setScalar(0.02 + small * 0.075 + Math.sin(this.t * 9) * 0.004); this.gum.visible = k > 0.02; this.gum.position.y = 1.12; this.gum.scale.set(1.72 * k * (1 + wob), 1.56 * k * (1 - wob), 2.72 * k * (1 + wob)); return Math.min(1, k) * (0.42 + Math.abs(Math.sin(this.t * 4.6)) * 0.22);
+  }
   /** Night: headlights on, the road in front glows. */
   night(on: boolean) { (this.lamps.material as THREE.MeshLambertMaterial).emissiveIntensity = on ? 0.5 : 0.12; this.beam.visible = on; }
   dress(worn: ItemId[]) {
-    const p = GARAGE.find(g => g.slot === 'paint' && worn.includes(g.id)); this.paint.color.set(p?.color ?? 0xffffff); if (p?.id === 'paint-quilt') this.quilt ??= quiltTexture('summer'); this.patch(p?.id === 'paint-quilt');
+    const p = GARAGE.find(g => g.slot === 'paint' && worn.includes(g.id)); this.paint.color.set(p?.color ?? 0xffffff); if (p?.id === 'paint-quilt') this.quilt ??= quiltTexture('summer'); this.patch(p?.id === 'paint-quilt' ? 'quilt' : p?.id === 'paint-rainbow' ? 'rainbow' : '');
     this.extras.clear(); this.aerial.clear(); this.prop = null; const add = (n: string, y = 0, z = 0) => { const m = this.assets.mesh(n); m.position.set(0, y, z); this.extras.add(m); return m; };
     if (worn.includes('crown')) add('x_crown', 1.80, 0.32); if (worn.includes('hat')) { add('x_hat', 1.80, 0.32); this.prop = add('x_propeller', 2.13, 0.32); } if (worn.includes('fins')) add('x_fins'); if (worn.includes('stickers')) add('x_stickers'); if (worn.includes('aerial')) { this.aerial.add(this.assets.mesh('x_aerial')); this.aerial.position.set(0.5, 1.74, -1.1); this.extras.add(this.aerial); }
+    if (worn.includes('balloons')) { this.aerial.add(this.assets.mesh('x_balloons')); this.aerial.position.set(0.5, 1.74, -1.1); this.extras.add(this.aerial); } if (worn.includes('wings')) add('x_wings'); if (worn.includes('pizza')) add('x_pizza', 1.80, 0.32); if (worn.includes('coco')) add('x_coco', 1.80, 0.32).scale.setScalar(1.25); if (worn.includes('horn-parrot')) add('x_coco', 0.91, 1.50).scale.setScalar(0.62);
     if (worn.includes('horn-duck')) add('x_duck', 1.02, 1.55); if (worn.includes('horn-cow')) add('x_cow', 1.02, 1.55); if (worn.includes('horn-opera')) add('x_opera', 1.02, 1.55);
   }
-  private patch(on: boolean) { // the quilt is laid over the car from the side a surface faces
-    if (on === !!this.paint.userData.quilt) return; this.paint.userData.quilt = on; const tex = this.quilt; this.paint.onBeforeCompile = on ? s => { s.uniforms.quilt = { value: tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec3 vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vUp = abs(normal);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D quilt; varying vec3 vAt; varying vec3 vUp;').replace('#include <color_fragment>', '#include <color_fragment>\nvec2 fu = vUp.y > max(vUp.x, vUp.z) ? vAt.xz : vUp.x > vUp.z ? vAt.zy : vAt.xy; diffuseColor.rgb *= texture2D(quilt, fu * 0.32).rgb;'); } : () => {}; this.paint.customProgramCacheKey = () => on ? 'quilt' : 'plain'; this.paint.needsUpdate = true;
+  private patch(on: '' | 'quilt' | 'rainbow') { // the quilt is laid over the car from the side a surface faces; the rainbow runs from the front to the back
+    if (on === (this.paint.userData.quilt ?? '')) return; this.paint.userData.quilt = on; const tex = this.quilt; this.paint.onBeforeCompile = on ? s => { s.uniforms.quilt = { value: tex }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vAt; varying vec3 vUp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvAt = position; vUp = abs(normal);'); s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nuniform sampler2D quilt; varying vec3 vAt; varying vec3 vUp;').replace('#include <color_fragment>', '#include <color_fragment>\n' + (on === 'rainbow' ? 'diffuseColor.rgb *= pow(clamp(0.60 + 0.52 * cos(6.2832 * (vec3(0.0, 0.67, 0.33) - vAt.z * 0.24 - vAt.y * 0.08)), 0.0, 1.0), vec3(1.4));' : 'vec2 fu = vUp.y > max(vUp.x, vUp.z) ? vAt.xz : vUp.x > vUp.z ? vAt.zy : vAt.xy; diffuseColor.rgb *= texture2D(quilt, fu * 0.32).rgb;')); } : () => {}; this.paint.customProgramCacheKey = () => on || 'plain'; this.paint.needsUpdate = true;
   }
   bump(k = 1) { this.yv += 2.2 * k; this.pitchV += 1.6 * k; }
   land() { this.squash = 1; this.yv = -1.5; this.pitchV -= 1.2; }
@@ -56,8 +81,8 @@ export class Car {
   update(dt: number, v: number, vx: number, w: DriveSim | null) {
     this.t += dt; const steer = vx / 3.4, spring = (x: number, vel: number, goal: number, k: number, d: number) => vel + ((goal - x) * k - vel * d) * dt;
     this.leanV = spring(this.lean, this.leanV, -steer * 0.07, 90, 11); this.lean += this.leanV * dt; this.yv = spring(this.y, this.yv, 0, 160, 11); this.y += this.yv * dt; this.pitchV = spring(this.pitch, this.pitchV, 0, 110, 9); this.pitch += this.pitchV * dt; this.squash *= Math.exp(-dt * 5);
-    const hop = w?.air ? Math.sin((1 - w.air / 0.9) * Math.PI) * 1.05 : 0, rumble = w?.rumbling ? Math.sin(this.t * 60) * 0.02 : 0, hum = v > 0.5 ? Math.sin(this.t * 17) * 0.006 : Math.sin(this.t * 30) * 0.003, sq = Math.sin(this.squash * 9) * this.squash * 0.10;
-    this.body.position.y = Math.max(-0.1, this.y * 0.5) + rumble + hum + hop; this.body.rotation.set(-this.pitch * 0.05 - (w?.air ? Math.cos((1 - w.air / 0.9) * Math.PI) * 0.16 : 0), -steer * 0.09, this.lean); this.body.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.3);
+    if (w?.d.special === 'balloons' && w.balloons !== this.tied) this.fly(w.balloons); this.sway(dt, v); const float = this.blow(dt, w?.bubbleT ?? 0), hop = w?.air ? Math.sin((1 - w.air / w.airFor) * Math.PI) * w.high + float : float, rumble = w?.rumbling ? Math.sin(this.t * 60) * 0.02 : 0, hum = v > 0.5 ? Math.sin(this.t * 17) * 0.006 : Math.sin(this.t * 30) * 0.003, sq = Math.sin(this.squash * 9) * this.squash * 0.10;
+    this.body.position.y = Math.max(-0.1, this.y * 0.5) + rumble + hum + hop; this.body.rotation.set(-this.pitch * 0.05 - (w?.air ? Math.cos((1 - w.air / w.airFor) * Math.PI) * 0.16 : 0), -steer * 0.09, this.lean); this.body.scale.set(1 + sq * 0.5, 1 - sq, 1 + sq * 0.3);
     this.spin += v * dt / R; this.wheels.forEach((p, i) => { p.position.y = R + hop * 0.92; p.rotation.y = i < 2 ? -steer * 0.38 : -steer * 0.05; p.children[0].rotation.x = this.spin; }); this.wheel.rotation.z = lerp(this.wheel.rotation.z, steer * 1.1, damp(dt, 12));
     if (this.prop) this.prop.rotation.y += dt * (2 + v * 1.6); if (this.aerial.children.length) { this.aerial.rotation.z = Math.sin(this.t * 5) * 0.06 + this.lean * 4; this.aerial.rotation.x = -v * 0.02 - this.pitch * 0.3; }
     if (this.roof.visible && w) this.tower(dt, w); if (this.cake.root.visible) this.cake.update(dt, w); this.sick(dt); this.treats.update(dt, this.bagging, this.pigs.some(p => p.q.bag && p.q.puking)); for (const a of Object.values(this.family)) a.update(dt); for (const g of Object.values(this.guests)) if (g?.root.visible) g.update(dt);

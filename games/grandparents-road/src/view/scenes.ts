@@ -1,17 +1,13 @@
 import * as THREE from 'three';
-import type { Fabric, Who } from '../drives';
+import type { Fabric } from '../drives';
 import { Cake } from './car';
+import { everybodyIn, hold, inside, Line, PI, V, type Scene, type Tell } from './direct';
 import { lerp, smooth } from './gfx';
+import { arrive5, arrive6, visit5, visit6 } from './kate-scenes';
 import type { Stage } from './stage';
 
-export interface Scene { len: number; update(dt: number): void }
-type Tell = (who: Who | null, text: string) => void;
-const PI = Math.PI, V = (x: number, y: number, z: number) => new THREE.Vector3(x, y, z);
-/** Things that happen at a certain second. */
-class Line { t = 0; private todo: [number, () => void][]; constructor(steps: [number, () => void][]) { this.todo = steps.sort((a, b) => a[0] - b[0]); } go(dt: number) { this.t += dt; while (this.todo.length && this.todo[0][0] <= this.t) this.todo.shift()![1](); return this.t; } }
-const inside = (S: Stage, who: ('dad' | 'mom' | 'solomiia' | 'capybara' | 'johnson')[]) => { for (const [k, a] of Object.entries(S.car.family)) a.root.visible = (who as string[]).includes(k); };
-/** Who still rides in the car when others stand in front of it. */
-export const everybodyIn = (S: Stage) => inside(S, ['dad', 'mom', 'solomiia', 'capybara', 'johnson']);
+export { everybodyIn };
+export type { Scene };
 
 /** A quilt on a bed; the tiny car waits on it. dive(): the camera flies down into the fabric. */
 export function titleScene(S: Stage) {
@@ -29,7 +25,6 @@ function arrive1(S: Stage, tell: Tell): Scene {
   const L = new Line([[0.2, () => { tell('volodia', 'They are here!'); S.audio.mumble('volodia', 'They are here!'); }], [1.8, () => { tell('vira', 'And the pancakes are still hot!'); S.audio.mumble('vira', 'the pancakes are still hot!'); S.audio.cheer(); }]]);
   return { len: 4.6, update(dt) { const t = L.go(dt), x = lerp(-13, -1.6, smooth(t, 0, 2)); const v = (x - car.root.position.x) / Math.max(dt, 1e-3); car.root.position.x = x; car.update(dt, v, 0, null); if (t > 2 && t < 2.6) S.fx.emit('confetti', V(1.5, 3, 0), 2, { color: [0xe8505a, 0xffd23f, 0x4fb3e8, 0x8fca66], size: 0.12, fall: 3, up: 2, speed: 2.5, life: 1.8, spread: 3 }); } };
 }
-const hold = (thing: THREE.Object3D, w: number) => ({ L: { tool: null, at: [0, 0, 0] as [number, number, number], thing, grip: { point: [w, 0, 0] as [number, number, number], bar: [0, 0, 1] as [number, number, number], fingers: [-1, 0, 0.2] as [number, number, number] } }, R: { tool: null, at: [0, 0, 0] as [number, number, number], thing, grip: { point: [-w, 0, 0] as [number, number, number], bar: [0, 0, 1] as [number, number, number], fingers: [1, 0, 0.2] as [number, number, number] } } });
 /** Pancakes in the garden. More stars, higher stack. */
 function visit1(S: Stage, tell: Tell, stars: number): Scene {
   S.open('summer'); S.prop('f_cottage', -2.5, 0, -8.5, 0); S.prop('garden_table', 0, 0, 0); const n = 2 + stars * 3, stack = Array.from({ length: n }, (_, i) => S.prop('pancake', 0.55 + Math.sin(i * 2.1) * 0.025, 0.80 + i * 0.05, 0.05, i)); void stack; S.prop('plate', 0.55, 0.77, 0.05);
@@ -69,6 +64,6 @@ export function finale(S: Stage, tell: Tell): Scene {
   const L = new Line([[0.4, () => { tell('solomiia', 'Are we there yet?'); S.audio.mumble('solomiia', 'Are we there yet?'); }], [2.4, () => { tell('dad', 'Yes. We are ALL here.'); S.audio.mumble('dad', 'Yes. We are all here'); }], [4.2, () => { S.audio.honk(); goose.play('Flap'); S.audio.laugh(1.1); kid.play('Picnic'); }], [6, () => { tell(null, ''); S.look([0, 0.4, -0.6], [0, 3, 1], 22, 13); }], [8.4, () => { bed = true; S.open('summer', { trees: false }); S.floor.visible = false; S.scene.background = new THREE.Color(0x39406e); S.scene.fog = null; S.lights.set('night'); S.prop('bedroom', 0, 0, 0); const g = S.assets.has('bed_quilt') ? S.assets.geo('bed_quilt') : new THREE.BoxGeometry(5, 0.4, 6), q = new THREE.Mesh(g, S.floor.material); S.set.add(q); const k = S.actor('solomiia', 0, -1.55, 0, 'Lie'); k.root.position.y = 1.04; k.setFace('blink'); S.prop('small_quilt', 0, 0, 0); const v = S.actor('vira', 1.05, -2.0, -0.55, 'Picnic'); v.root.position.y = 1.04; v.setFace(''); v.glance = [-0.55, 0.25]; v.hold('needle', 'g_needle', 'hand_R', [0, -0.04, 0.03], [0.4, 0, 0.5], 0.22); S.look([0.3, 1.3, -1.2], [0.12, 0.6, 1], 6.4, 3.8, true); S.look([0.35, 1.42, -1.75], [0.12, 0.55, 1], 3.6, 2.15); }], [8.8, () => { tell('vira', 'One last stitch... Good night, my dear.'); S.audio.lullaby(); }], [12.6, () => { tell(null, ''); S.fx.emit('star', V(0.3, 2.2, 0.2), 14, { color: 0xffe08a, up: 0.8, size: 0.09, life: 2.4 }); }]]);
   return { len: 15.5, update(dt) { L.go(dt); if (bed) { for (const a of S.on) if (a.id === 'solomiia') a.setFace('blink'); } else S.car.update(dt, 0, 0, null); } };
 }
-export const arrival = (n: number, S: Stage, tell: Tell, tidy: number): Scene => [arrive1, arrive2, arrive3, arrive4][n - 1](S, tell, tidy);
-export const visit = (n: number, S: Stage, tell: Tell, o: { stars: number; tidy: number }): Scene | null => n === 1 ? visit1(S, tell, o.stars) : n === 3 ? visit2(S, tell, o.tidy) : null;
-export const FABRIC: Record<number, Fabric> = { 1: 'summer', 2: 'sunset', 3: 'winter', 4: 'night' };
+export const arrival = (n: number, S: Stage, tell: Tell, tidy: number): Scene => [arrive1, arrive2, arrive3, arrive4, arrive5, arrive6][n - 1](S, tell, tidy);
+export const visit = (n: number, S: Stage, tell: Tell, o: { stars: number; tidy: number }): Scene | null => n === 1 ? visit1(S, tell, o.stars) : n === 3 ? visit2(S, tell, o.tidy) : n === 5 ? visit5(S, tell, o.stars) : n === 6 ? visit6(S, tell) : null;
+export const FABRIC: Record<number, Fabric> = { 1: 'summer', 2: 'sunset', 3: 'winter', 4: 'night', 5: 'spring', 6: 'rainbow' };

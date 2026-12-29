@@ -1,6 +1,6 @@
 import type { MiniId } from '../drives';
 import type { Input } from './types';
-/** Nine little games at the stops. Solomiia plays; same controls as driving. They always end by themselves and cannot be lost. Rules only, no graphics. */
+/** Thirteen little games at the stops. Solomiia plays; same controls as driving. They always end by themselves and cannot be lost. Rules only, no graphics. */
 export abstract class Mini {
   t = 0; done = false; events: string[] = []; /** 0..1 */ score = 0; abstract readonly id: MiniId; abstract readonly limit: number;
   constructor(protected rnd: () => number = Math.random) {}
@@ -103,6 +103,56 @@ export class Tiptoe extends Mini {
     this.score = clamp(1 - this.noise * 0.12, 0.2, 1) * clamp(this.s / this.length, 0, 1); if (this.s >= this.length) this.finish();
   }
 }
-const ALL = { fill: Fill, order: Order, trolley: Trolley, goose: Goose, stack: Stack, snow: Snow, cake: Cake, lullaby: Lullaby, tiptoe: Tiptoe };
+/** The car wash: brushes come one after another; a press closes the window for a moment. */
+export class Wash extends Mini {
+  readonly id = 'wash'; readonly limit = 38; s = 0; /** > 0 while the window is up */ shut = 0; rest = 0; dry = 0; readonly hold = 1.05;
+  /** what comes: a brush, or a sponge that is quicker than it looks */ things = Array.from({ length: 8 }, (_, i) => ({ s: 3.4 + i * 3.1 + (i % 2 ? this.rnd() * 0.7 : 0), kind: i % 3 === 2 ? 'hose' as const : 'brush' as const, state: 0 as 0 | 1 | 2 }));
+  /** Seconds until it reaches the window. */ to(t: { s: number }) { return t.s - this.s; }
+  play(dt: number, i: Input) {
+    this.s += dt; this.shut = Math.max(0, this.shut - dt); this.rest = Math.max(0, this.rest - dt); if (i.press && !this.shut && !this.rest) { this.shut = this.hold; this.rest = this.hold + 0.45; this.events.push('shut'); }
+    for (const t of this.things) if (!t.state && this.to(t) <= 0) { if (this.shut > 0) { t.state = 1; this.dry++; this.events.push('dry'); } else { t.state = 2; this.events.push('foam'); } }
+    this.score = this.dry / this.things.length; if (this.s > this.things[7].s + 1.6) this.finish();
+  }
+}
+/** Blow up balloons: hold, and let go when the balloon fills the ring. Too long, and it whizzes away. */
+export class Pump extends Mini {
+  readonly id = 'balloon'; readonly limit = 40; round = 0; size = 0; pumping = false; pause = 0; idle = 0; last = ''; readonly rounds = 4; goals = [0.62, 0.86, 0.5, 0.95].map(g => g + (this.rnd() - 0.5) * 0.08); readonly tol = 0.1; results: number[] = [];
+  play(dt: number, i: Input) {
+    if (this.pause > 0) { this.pause -= dt; if (this.pause <= 0) { this.pause = 0; this.round++; this.size = 0; this.idle = 0; this.last = ''; if (this.round >= this.rounds) this.finish(); } return; }
+    const g = this.goals[this.round]; if (i.held) { this.pumping = true; this.size += dt * (0.34 + 0.05 * this.round); if (this.size > g + this.tol * 1.6) this.end(0.25, 'whizz'); }
+    else if (this.pumping) { const off = Math.abs(this.size - g); off <= this.tol ? this.end(1, 'tied') : this.size < 0.1 ? (this.pumping = false) : this.end(clamp(0.9 - off * 1.2, 0.3, 0.75), 'small'); }
+    else { this.idle += dt; if (this.idle > 7) this.end(0, 'small'); }
+  }
+  private end(q: number, ev: string) { this.results.push(q); this.score += q / this.rounds; this.pumping = false; this.pause = ev === 'whizz' ? 2.4 : 1.4; this.last = ev; this.events.push(ev); }
+}
+export type Oops = 'ok' | 'blink' | 'sneeze' | 'away' | 'coco';
+/** The family photo: somebody always blinks, sneezes, looks away or has a parrot on the head. Press when everybody is ready. */
+export class Photo extends Mini {
+  readonly id = 'photo'; readonly limit = 38; /** mom, dad, Solomiia */ who: Oops[] = ['blink', 'away', 'ok']; shots: { ok: boolean; who: Oops[] }[] = []; private clock = 2; /** everybody looks */ ready = false; private n = 0; pause = 0; readonly max = 5; good = 0;
+  play(dt: number, i: Input) {
+    if (this.pause > 0) { this.pause -= dt; if (this.pause <= 0) { this.pause = 0; if (this.good >= 3 || this.shots.length >= this.max) this.finish(); } return; }
+    this.clock -= dt; if (this.clock <= 0) this.turn();
+    if (i.press) { const ok = this.ready; this.shots.push({ ok, who: [...this.who] }); if (ok) this.good++; this.score = this.good / 3 - (this.shots.length - this.good) * 0.08; this.events.push(ok ? 'cheese' : 'oops'); this.pause = 1.7; this.ready = false; this.clock = 0.01; }
+  }
+  /** Two silly moments, then a good one; now and then only one of them is not ready. */
+  private turn() {
+    this.n++; this.ready = this.n % 3 === 2; if (this.ready) { this.who = ['ok', 'ok', 'ok']; this.clock = 1.9; this.events.push('ready'); return; }
+    const k: Oops[] = ['blink', 'sneeze', 'away', 'coco'], a = Math.floor(this.rnd() * 3), b = this.rnd() < 0.5 ? (a + 1 + Math.floor(this.rnd() * 2)) % 3 : -1; this.who = this.who.map((_, i) => i === a ? k[Math.floor(this.rnd() * 4)] : i === b ? k[Math.floor(this.rnd() * 3)] : 'ok'); this.clock = 1.1 + this.rnd() * 0.7; this.events.push('silly');
+  }
+}
+/** Teach Coco a song: watch the drum (left), the horn (button) and the bell (right), then play the same. */
+export class Tune extends Mini {
+  readonly id = 'tune'; readonly limit = 40; round = 0; readonly rounds = 3; /** -1 left, 0 the button, 1 right */ song: number[] = []; at = 0; /** show, play, sing */ phase: 'show' | 'play' | 'sing' = 'show'; clock = 0.8; oops = 0; idle = 0; hint = false; private last = 0; private right = 0;
+  constructor(rnd?: () => number) { super(rnd); this.make(); }
+  private make() { this.song = []; for (let i = 0; i < 2 + this.round; i++) { let n = Math.floor(this.rnd() * 3) - 1; if (i > 1 && n === this.song[i - 1] && n === this.song[i - 2]) n = n === 1 ? -1 : n + 1; this.song.push(n); } }
+  play(dt: number, i: Input) {
+    const dir = Math.sign(i.dir), hit = i.press ? 0 : dir && dir !== this.last ? dir : null; this.last = dir; this.clock -= dt;
+    if (this.phase === 'show') { if (this.clock <= 0) { if (this.at >= this.song.length) { this.phase = 'play'; this.at = 0; this.idle = 0; this.events.push('your-turn'); } else { this.events.push('show' + this.song[this.at]); this.at++; this.clock = 0.72; } } return; }
+    if (this.phase === 'sing') { if (this.clock <= 0) { if (this.at >= this.song.length) { this.round++; if (this.round >= this.rounds) { this.finish(); return; } this.make(); this.at = 0; this.phase = 'show'; this.clock = 0.9; } else { this.events.push('sing' + this.song[this.at]); this.at++; this.clock = 0.34; } } return; }
+    this.idle += dt; if (this.idle > 3.5) this.hint = true; if (hit === null) return; this.idle = 0; this.events.push('hit' + hit);
+    if (hit === this.song[this.at]) { this.hint = false; this.right++; this.at++; this.score = this.right / 9 - this.oops * 0.05; if (this.at >= this.song.length) { this.phase = 'sing'; this.at = 0; this.clock = 0.6; this.events.push('bravo'); } } else { this.oops++; this.hint = true; this.score -= 0.05; this.events.push('oops'); }
+  }
+}
+const ALL = { fill: Fill, order: Order, trolley: Trolley, goose: Goose, stack: Stack, snow: Snow, cake: Cake, lullaby: Lullaby, tiptoe: Tiptoe, wash: Wash, balloon: Pump, photo: Photo, tune: Tune };
 export type MiniOf = { [K in MiniId]: InstanceType<(typeof ALL)[K]> };
 export const makeMini = <K extends MiniId>(id: K, rnd?: () => number) => new ALL[id](rnd) as MiniOf[K];

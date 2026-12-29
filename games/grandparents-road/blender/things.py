@@ -105,16 +105,12 @@ def held():
     p=Q(); p.tubec([(0,0,0),(.0,-.02,-.45)],.004,'fffaf0',3)
     p.tubec([(0,-.02,-.45),(.01,-.02,-.60),(.03,-.02,-.72)],.006,'fffaf0',4,2); [p.ballc((s*.022+.01+i*.004,-.02,-.50-i*.045),(.030-.002*i,.006,.030),['f49ac1','ff7aa8'][i%2],6,4,RY(s*35)) for i in range(5) for s in(-1,1)]; p.done('feather',COL,0)
     p=Q(); p.tubec([(cos(tau*i/12)*.080,sin(tau*i/12)*.075,.0) for i in range(13)],.028,'e2503f',7); p.tubec([(.03,-.075,-.01),(.05,-.105,-.07),(.045,-.10,-.14)],[.026,.032,.03],'e2503f',6,2); [p.ballc((.045+(i-1)*.02,-.10,-.165),.011,'fffaf0',5,3) for i in range(3)]; p.done('scarf',COL,0)
-    # a sandwich, two triangles of bread with green, red and yellow between them; and Mom's hero cape, hanging from her neck
+    # a sandwich, two triangles of bread with green, red and yellow between them
     p=Q()
     def slab(z,h,k,col):
         t=[(-.105*k,-.055*k),(.105*k,-.055*k),(0,.085*k)]; o=p.col; p.col=C(col); a=[p.vert(V((x,y,z)),{}) for x,y in t]; b=[p.vert(V((x,y,z+h)),{}) for x,y in t]; p.face(a[::-1]); p.face(b); [p.face([a[i],a[(i+1)%3],b[(i+1)%3],b[i]]) for i in range(3)]; p.col=o
     for z,h,k,c in((0,.022,1.,'e8bd7c'),(.022,.010,1.12,'7cc04e'),(.032,.012,.98,'e2503f'),(.044,.010,1.08,'ffc93c'),(.054,.022,1.,'e8bd7c')): slab(z,h,k,c)
     p.done('sandwich',COL,0)
-    p=Q(); rows=[]
-    for i in range(9):
-        t=i/8; w=lerp(.10,.34,t**.7); rows.append([(V((w*(j/6-1),.10+.17*t+.05*t*cos(j*1.57)-.03*(1-abs(j/6-1)),-.78*t)),{}) for j in range(13)])
-    p.col=C('e2503f'); p.sheet(rows,flip=True); p.sheet([[(q+V((0,.006,0)),w) for q,w in r] for r in rows],flip=False); p.tubec([(-.10,.10,0),(-.07,-.03,-.03),(0,-.085,-.05),(.07,-.03,-.03),(.10,.10,0)],.016,'ffc93c',6,2); p.ballc((0,-.10,-.052),(.030,.014,.030),'ffc93c',10,6); p.done('cape',COL,0)
 # ---- presents
 def jar():
     p=Q(); lathe(p,[(.10,0),(.155,.02),(.168,.08),(.168,.24),(.13,.305),(.125,.33)],lambda v:mix('a81f3c','e8505a',v.z*3.2),16); lathe(p,[(.150,.318),(.153,.33),(.140,.365),(.02,.375)],'fffaf0',14); [p.ballc((cos(a)*.152,sin(a)*.152,.322),(.035,.035,.022),'fffaf0' if i%2 else 'e2503f',5,3) for i,a in enumerate(tau*i/14 for i in range(14))]

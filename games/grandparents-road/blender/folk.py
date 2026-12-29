@@ -26,6 +26,27 @@ def blooms(base,cols,n,seed=3,rr=.30):
 def strands(h0,h1,shine,n=15):
     def f(u,v,a): s=.5+.25*np.sin(u*tau*n+np.sin(v*5)*.7)+.25*np.sin(u*tau*37+1.3); c=H(h0)+(H(h1)-H(h0))*s[...,None]; g=np.exp(-((v-.74)/.08)**2)*(.35+.65*s); return c+(H(shine)-c)*(g*.5)[...,None]
     return f
+def long_hair(g):
+    """Straight, down to the waist, a natural parting; falls over both shoulders in front and down the back."""
+    m,hc,hr,HD,A,c,S,HR=(g[k] for k in('m','hc','hr','HD','A','c','S','HR')); part=rad(c.get('part',6))
+    def edge(f): d=(f-part); d=d/(rad(60)+part) if d<0 else d/(rad(60)-part); d=abs(d); return lerp(.86,.02,smooth(d,.0,1.)**.75) if d<1 else lerp(.02,-.45,smooth(abs(f),rad(60),rad(85)))
+    rows=[]
+    for i in range(1,12):
+        t=i/11; row=[]
+        for j in range(S): a=tau*j/S; fa=(a+pi/2+pi)%tau-pi; p=math.acos(edge(fa))*t**.9; gr=.014*math.exp(-((fa-part)/.06)**2)*(1-t*.3); f=1.02+.008*cos(a*16)*t-gr+.02*smooth(t,.6,1)*(abs(fa)<rad(70)); row.append((hc+V((hr.x*sin(p)*cos(a)*f,hr.y*sin(p)*sin(a)*f,hr.z*cos(p)*1.02-gr*.3)),HD))
+        rows.append(row)
+    ids=m.grid(rows,(.5,.5,.75,.34),True); m.cap(ids[0],hc+V((0,0,hr.z*1.02-.004)),HD,(.6,.49),True)
+    W=lambda z:HD if z>1.47 else mixw(HD,{'chest':1.},smooth(1.47-z,0,.14)) if z>1.30 else mixw({'chest':1.},{'spine':1.},smooth(1.30-z,0,.22))
+    rows=[]; S2=52
+    for z,q,d,op in[(1.67,.158,.170,34),(1.62,.172,.176,33),(1.56,.180,.178,31),(1.50,.180,.172,28),(1.44,.176,.160,24),(1.38,.176,.152,18),(1.32,.182,.156,10),(1.24,.186,.166,6),(1.16,.184,.172,8),(1.08,.178,.174,12),(1.01,.166,.170,18),(.975,.150,.160,22),(.968,.130,.145,24)]:
+        row=[] # down the back, tapering to the waist
+        for j in range(S2+1): e=j/S2; a0=rad(op); a=a0+(pi-2*a0)*e; f=1+.012*cos(a*22)+.010*sin(a*9+z*4); row.append((V((q*cos(a)*f,d*sin(a)*f+.012,z-.022*abs(sin(e*pi*7))*smooth(1.2-z,0,.2))),W(z)))
+        rows.append(row)
+    m.grid(rows,(.5,.48,.75,.25))
+    for s in(-1,1): # the locks in front, over the shoulders
+        K=[]
+        for z,x,y,rx,ry in((1.70,.100,.000,.010,.040),(1.66,.132,-.012,.022,.060),(1.60,.150,-.030,.030,.062),(1.52,.158,-.052,.032,.058),(1.45,.152,-.070,.034,.050),(1.385,.136,-.096,.038,.036),(1.32,.122,-.134,.044,.028),(1.24,.112,-.158,.047,.026),(1.15,.108,-.160,.045,.025),(1.06,.106,-.150,.036,.022),(1.00,.108,-.142,.018,.014),(.985,.109,-.140,.004,.004)): K.append(((s*x,y,z),V((rx,-s*rx*.25,0)),V((s*ry*.2,ry,0)),W(z)))
+        m.loft(K,14,2,(.5,.26,.75,.47),True,True,lambda a,t:1+.05*sin(a*4+t*5))
 def make(name,c):
     COL='COL_'+name; wipe(COL); random.seed(9); fem=c['fem']
     A=dict(head=(0,.5,.5,1),top=(.5,.5,1,1),low=(0,.125,.5,.5),hair=(.5,.25,.75,.5),extra=(.75,.25,1,.5),iris=(.5,.125,.625,.25),beard=(.625,.125,1,.25))
@@ -91,7 +112,12 @@ def make(name,c):
     out(m,'Low')
     # shoes or slippers
     m=Mesh()
-    for s,n in SD:
+    for s,n in SD if c.get('sandals') else ():
+        F={f'foot_{n}':1.}; x=s*.102; m.loft([((x,-.050,.004),*r(.050,.146),F),((x,-.050,.020),*r(.054,.150),F),((x,-.050,.026),*r(.050,.146),F)],20,1,A['shoe']); m.ball((x,-.100,.046),(.042,.080,.030),12,7,F,A['skin']); m.ball((x,.010,.062),(.040,.090,.048),12,7,F,A['skin'])
+        for q in(-1.6,-.8,0,.8,1.6): m.ball((x+q*.0175,-.176+abs(q)*.012,.036),(.0115,.018,.0125),7,5,F,A['skin'])
+        for y,h,w in((-.125,.082,.050),(-.078,.094,.050)): m.tube([V((x+w*cos(pi*j/8),y,.024+(h-.024)*sin(pi*j/8)**.8)) for j in range(9)],.0095,6,F,A['trim'])
+        m.tube([V((x+.052*cos(tau*j/14),.012+.056*sin(tau*j/14),.105)) for j in range(15)],.0075,6,F,A['trim'],caps=False); m.ball((x+s*.050,-.004,.106),.012,7,5,F,A['shine'])
+    for s,n in () if c.get('sandals') else SD:
         F={f'foot_{n}':1.}; x=s*.102; m.loft([((x,-.050,.004),*r(.056,.150),F),((x,-.050,.022),*r(.060,.156),F),((x,-.050,.030),*r(.056,.150),F)],20,1,A['sole'])
         m.ball((x,-.120,.050),(.054,.080,.048),14,8,F,A['shoe'])
         if c['slippers']: m.loft([((x,-.070,.060),*r(.052,.060),F),((x,-.045,.088),*r(.046,.050),F),((x,-.030,.090),*r(.036,.040),F)],16,1,A['trim'],False,False); m.ball((x,-.165,.088),.020,8,6,F,A['trim']); m.ball((x,.045,.040),(.046,.050,.036),12,7,F,A['under'])
@@ -99,7 +125,10 @@ def make(name,c):
     out(m,'Shoes')
     # sleeves
     m=Mesh(); q0=c['sleeve']
-    for s,n in SD:
+    for s,n in SD if c.get('bare') else (): # no sleeves: just arms
+        U,L=f'arm_upper_{n}',f'arm_lower_{n}'; a0,a1=V((s*(sh-.012),0,1.318)),V((s*(sh+.225),-.008,.890)); d=(a1-a0).normalized(); u=V((0,1,0)); v=d.cross(u); P=lambda t:a0+(a1-a0)*t
+        m.loft([(P(t),u*q,v*q,w) for t,q,w in[(-.10,.020,{'chest':1}),(-.07,.042,{'chest':1}),(0,.055,{'chest':.7,U:.3}),(.10,.054,{U:1}),(.30,.049,{U:1}),(.46,.045,{U:.75,L:.25}),(.52,.045,{U:.5,L:.5}),(.58,.045,{U:.25,L:.75}),(.72,.044,{L:1}),(.90,.036,{L:1}),(1.02,.031,{L:1}),(1.09,.026,{L:.4,f'hand_{n}':.6})]],16,2,A['skin'],True,True)
+    for s,n in () if c.get('bare') else SD:
         U,L=f'arm_upper_{n}',f'arm_lower_{n}'; a0,a1=V((s*(sh-.019),0,1.318)),V((s*(sh+.225),-.008,.890)); d=(a1-a0).normalized(); u=V((0,1,0)); v=d.cross(u); P=lambda t:a0+(a1-a0)*t; fold=lambda a,t:1+.022*sin(a*5+t*26)*smooth(t,.2,.5)
         m.loft([(P(t),u*q*q0,v*q*q0,w) for t,q,w in[(-.13,.020,{'chest':1}),(-.105,.056,{'chest':1}),(-.05,.080,{'chest':.85,U:.15}),(.04,.089,{'chest':.5,U:.5}),(.16,.087,{U:1}),(.34,.080,{U:1}),(.46,.076,{U:.75,L:.25}),(.52,.075,{U:.5,L:.5}),(.58,.074,{U:.25,L:.75}),(.74,.070,{L:1}),(.90,.062,{L:1})]],20,2,(.52,.52,.75,.98) if c['sleeveTex']=='top' else A[c['sleeveTex']],False,False,fold)
         m.loft([(P(t),u*q*q0,v*q*q0,{L:1}) for t,q in[(.87,.061),(.88,.067),(.985,.064),(.99,.052)]],18,1,A[c['cuff']],False,False)
@@ -126,6 +155,7 @@ def make(name,c):
             rows.append(row)
         ids=m.grid(rows[::-1],A['hair'],True); m.cap(ids[-1],hc+V((0,0,hr.z*1.09)),HD,(.62,.47))
         for i in range(9): f=rad(20-i*8.5); p0=math.acos(.66)*.98; b=lambda p,l,df=0:hc+V((hr.x*sin(p)*sin(f+df)*(1+l),-hr.y*sin(p)*cos(f+df)*(1+l),hr.z*cos(p)*(1+l))); m.tube([b(p0-.42,.08,.10),b(p0-.20,.14,.04),b(p0-.02,.10,-.08),b(p0+.07,.04,-.16)],[.022,.024,.018,.005],6,HD,(.56,.40,.62,.48),2)
+    elif kind=='long': long_hair(globals()|locals())
     else: # a bob that ends just above the shoulders, softly turned in
         part=rad(c.get('part',14)); 
         def edge(f): d=(f-part); d=d/(rad(62)+part) if d<0 else d/(rad(62)-part); d=abs(d); return lerp(.80,.06,smooth(d,.0,1.)**.8) if d<1 else lerp(.06,-.45,smooth(abs(f),rad(62),rad(85)))
@@ -174,5 +204,5 @@ def make(name,c):
         for s,n in SD: arm(p,n,(-26,s*c.get('bellyout',14),0),(-66,0,s*-50))
         return p
     def picnic(t): b=S_(t); p={'spine':(-6,0,0),'chest':(2+b*1.4,0,0),'head':(6+b*2,S_(t,1,.2)*5,S_(t,1,.35)*9)}; arm(p,'L',(-30,ao,0),(-58,0,-30)); arm(p,'R',(-34+b*8,-ao,0),(-70+b*16,0,34)); return ground(p,hip,.14)
-    for n,fr,f,st in(('Idle',60,idle,4),('Wave',36,wave,2),('Laugh',30,laugh,2),('Special',*c['special'](hang)),('Picnic',60,picnic,4)): clip(ARM,f'AN_{name}_{n}',fr,wf(f),True,st)
+    for n,fr,f,st in(('Idle',60,idle,4),('Wave',36,wave,2),('Laugh',30,laugh,2),('Special',*c['special'](hang)),('Picnic',60,picnic,4),*((n_,*f_(hang)) for n_,f_ in c.get('more',{}).items())): clip(ARM,f'AN_{name}_{n}',fr,wf(f),True,st)
     finish_clips(ARM); finish(name,MAT)
